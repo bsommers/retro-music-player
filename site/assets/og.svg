@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Menlo, Consolas, monospace">
+  <rect width="1200" height="630" fill="#6C5EB5"/>
+  <rect x="48" y="48" width="1104" height="534" fill="#352879"/>
+  <g opacity=".9">
+    <rect x="48" y="392" width="1104" height="10" fill="#68372B"/>
+    <rect x="48" y="402" width="1104" height="10" fill="#9A6759"/>
+    <rect x="48" y="412" width="1104" height="10" fill="#B8C76F"/>
+    <rect x="48" y="422" width="1104" height="10" fill="#9AD284"/>
+    <rect x="48" y="432" width="1104" height="10" fill="#70A4B2"/>
+    <rect x="48" y="442" width="1104" height="10" fill="#6F3D86"/>
+  </g>
+  <text x="96" y="130" font-size="26" fill="#A59CF0" letter-spacing="2">**** RETRO MUSIC PLAYER V0.1 ****</text>
+  <text x="96" y="170" font-size="26" fill="#A59CF0" letter-spacing="2">6 LIBRARIES WIRED. 6 FORMATS READY.</text>
+  <text x="92" y="278" font-size="92" font-weight="bold" fill="#352879" stroke="#0D0A24" stroke-width="0" transform="translate(6 6)" opacity=".0">.</text>
+  <text x="98" y="284" font-size="92" font-weight="bold" fill="#0D0A24">Retro Music Player</text>
+  <text x="92" y="278" font-size="92" font-weight="bold" fill="#FFFFFF">Retro Music Player</text>
+  <text x="96" y="348" font-size="32" fill="#B8C76F">MOD · XM · IT · S3M · AHX · MIDI</text>
+  <text x="96" y="512" font-size="28" fill="#FFFFFF">Classic C64 MIDI and tracker libraries, one click away.</text>
+  <text x="96" y="552" font-size="22" fill="#A59CF0">macOS · Linux · Windows · Apache-2.0</text>
+</svg>

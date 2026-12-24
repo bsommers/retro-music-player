@@ -1,0 +1,5 @@
+/target
+/dist
+.DS_Store
+*.sf2
+!crates/**/fixtures/**/*.sf2

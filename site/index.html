@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro Music Player — MIDI and tracker modules, with the classic libraries built in</title>
+<meta name="description" content="A cross-platform desktop player for MOD, XM, IT, S3M, AHX and MIDI files, pre-wired to browse and stream classic C64 MIDI and tracker module libraries. macOS, Linux and Windows. Apache-2.0.">
+<meta name="theme-color" content="#352879">
+<link rel="canonical" href="https://bsommers.github.io/retro-music-player/">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Retro Music Player">
+<meta property="og:description" content="MOD · XM · IT · S3M · AHX · MIDI. Classic C64 MIDI and tracker libraries, one click away. macOS, Linux and Windows.">
+<meta property="og:url" content="https://bsommers.github.io/retro-music-player/">
+<meta property="og:image" content="https://bsommers.github.io/retro-music-player/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Retro Music Player title card in Commodore 64 colours">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="28" height="28">Retro Music Player</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#libraries">Libraries</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#config">Config</a></li>
+        <li><a href="#docs">Docs</a></li>
+        <li class="keep"><a class="gh" href="https://github.com/bsommers/retro-music-player">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="rasters" aria-hidden="true">
+    <div class="raster r1"></div><div class="raster r2"></div><div class="raster r3"></div>
+  </div>
+  <div class="wrap hero-grid">
+    <div>
+      <ul class="boot" aria-hidden="true">
+        <li>**** Retro Music Player V0.1 ****</li>
+        <li>6 libraries wired. 6 formats ready.</li>
+        <li>Load "*.mod",8,1</li>
+        <li>Ready.<span class="cursor"></span></li>
+      </ul>
+      <h1 id="hero-title">Press play on <span>1987.</span></h1>
+      <p class="lede">A desktop player for <strong>tracker modules and MIDI</strong> that already knows where the good stuff lives. Browse classic C64 game MIDIs and module archives, stream a track with one click, keep the ones you love.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/bsommers/retro-music-player/releases">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7h3l-4 5-4-5h3zM2 14h12v1H2z"/></svg>Download
+        </a>
+        <a class="btn alt" href="https://github.com/bsommers/retro-music-player">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.500 7.500 0 0 1 4 0c1.500-1 2.200-.8 2.200-.8.4 1.100.2 1.900.1 2.100.5.6.8 1.300.8 2.100 0 3.100-1.900 3.800-3.700 4 .3.300.6.800.6 1.500v2.200c0 .2.100.5.600.4A8 8 0 0 0 8 0z"/></svg>Source on GitHub
+        </a>
+      </div>
+      <ul class="formats" aria-label="Supported formats">
+        <li>MOD</li><li>XM</li><li>IT</li><li>S3M</li><li class="ahx">AHX</li><li class="mid">MIDI</li>
+      </ul>
+    </div>
+
+    <div class="monitor">
+      <div class="monitor-screen">
+        <canvas id="tracker" role="img" aria-label="Decorative animation of a four-channel tracker pattern scrolling past, with a small oscilloscope above each channel."></canvas>
+      </div>
+      <div class="monitor-bar">
+        <span>Pattern display · illustration, no audio</span>
+        <button type="button" id="tracker-toggle" aria-pressed="true">Pause</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="checker" aria-hidden="true"></div>
+
+<section id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <p class="eyebrow">What you get</p>
+    <h2 id="features-title">Everything plays. Nothing to set up.</h2>
+    <p class="section-lede">The decoders are compiled into the app, so there is no system media player, codec pack or synth to install first.</p>
+    <ul class="grid">
+      <li class="card k-yellow"><span class="glyph">MOD XM IT S3M</span><h3>Tracker modules, played properly</h3><p>Decoded by libopenmpt, the reference library behind OpenMPT, built in from source.</p></li>
+      <li class="card k-red"><span class="glyph">AHX HVL</span><h3>AHX chip tunes too</h3><p>A bounds-checked Rust port of the HivelyTracker replayer handles AHX and HVL files.</p></li>
+      <li class="card k-cyan"><span class="glyph">MID · SF2</span><h3>MIDI works out of the box</h3><p>A built-in chip-style General MIDI SoundFont is generated at start-up. Prefer realistic instruments? Fetch a full GM font from Settings, or point at your own <code>.sf2</code>.</p></li>
+      <li class="card k-green"><span class="glyph">6 SOURCES</span><h3>Six libraries, pre-wired</h3><p>C64 MIDI directories, module archives, an Aminet package and your own folder, in one searchable list with a format filter.</p></li>
+      <li class="card k-blue"><span class="glyph">STREAM / SAVE</span><h3>Stream or keep</h3><p>One click downloads a track to a temporary cache and plays it. One more saves it into your local library.</p></li>
+      <li class="card k-purple"><span class="glyph">SQLITE</span><h3>Still useful offline</h3><p>Catalogs are cached locally. If a site is down, you still get the last listing, marked as stale.</p></li>
+      <li class="card k-yellow"><span class="glyph">LIVE RELOAD</span><h3>Settings without a restart</h3><p>Add, edit, switch off or remove sources in the Settings window. The config reloads in place.</p></li>
+      <li class="card k-cyan"><span class="glyph">L ◂▸ R</span><h3>Stereo and interpolation</h3><p>Narrow the hard Amiga stereo split, or switch the resampler from raw nearest-neighbour to 8-tap sinc.</p></li>
+      <li class="card k-green"><span class="glyph">ORD PAT ROW</span><h3>See what is playing</h3><p>Order, pattern and row, active channels, per-channel levels, subsong picker, seek bar and loop toggle.</p></li>
+      <li class="card k-red"><span class="glyph">--RENDER</span><h3>Headless rendering</h3><p>Render a module or MIDI file to WAV from the command line, with no window and no sound card.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="look" aria-labelledby="look-title">
+  <div class="wrap">
+    <p class="eyebrow">The interface</p>
+    <h2 id="look-title">Library on the left, music on the right.</h2>
+    <p class="section-lede">Pick a source, search, double-click. Transport, seek bar and the pattern readout stay in view.</p>
+    <figure class="shot" data-screenshot="assets/screenshot.png"
+            data-alt="Retro Music Player main window: library sources, a searchable track list, and the transport bar with seek, volume and pattern position."
+            data-caption="The main window.">
+      <div class="shot-frame">
+        <svg viewBox="0 0 960 540" role="img" aria-labelledby="mock-title" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
+          <title id="mock-title">Illustration of the app layout: a list of library sources, a track list with search and format filter, and a transport bar.</title>
+          <rect width="960" height="540" fill="#151033"/>
+          <rect width="960" height="34" fill="#352879"/>
+          <text x="16" y="22" fill="#fff" font-weight="700">RETRO MUSIC PLAYER</text>
+          <text x="868" y="22" fill="#a59cf0">⚙ Settings</text>
+          <!-- sources -->
+          <rect x="0" y="34" width="230" height="416" fill="#0d0a24"/>
+          <text x="16" y="62" fill="#70a4b2" font-size="11" letter-spacing="2">LIBRARIES</text>
+          <rect x="8" y="74" width="214" height="30" fill="#352879"/>
+          <g fill="#d9d5f5">
+            <text x="18" y="94" fill="#fff">VGMusic C64/128</text>
+            <text x="18" y="126">Mirsoft WOGM (C64)</text>
+            <text x="18" y="158">Aminet C64 MIDI</text>
+            <text x="18" y="190">The Mod Archive</text>
+            <text x="18" y="222">Tiny Music</text>
+            <text x="18" y="254">Local Library</text>
+          </g>
+          <!-- search -->
+          <rect x="246" y="48" width="430" height="30" fill="#0d0a24" stroke="#6c5eb5" stroke-width="2"/>
+          <text x="258" y="68" fill="#a8a2d4">Search title, game, author…</text>
+          <g font-size="11" font-weight="700">
+            <rect x="690" y="48" width="48" height="30" fill="#b8c76f"/><text x="704" y="68" fill="#0d0a24">ALL</text>
+            <rect x="744" y="48" width="48" height="30" fill="none" stroke="#352879" stroke-width="2"/><text x="757" y="68" fill="#a8a2d4">MID</text>
+            <rect x="798" y="48" width="74" height="30" fill="none" stroke="#352879" stroke-width="2"/><text x="808" y="68" fill="#a8a2d4">TRACKER</text>
+            <rect x="878" y="48" width="66" height="30" fill="none" stroke="#352879" stroke-width="2"/><text x="893" y="68" fill="#a8a2d4">LOCAL</text>
+          </g>
+          <!-- rows -->
+          <g fill="#70a4b2" font-size="11" letter-spacing="2"><text x="258" y="106">TITLE</text><text x="560" y="106">COLLECTION</text><text x="800" y="106">FORMAT</text></g>
+          <g>
+            <rect x="246" y="148" width="698" height="30" fill="#352879"/>
+            <g fill="#d9d5f5">
+              <text x="258" y="136">Title screen</text><text x="560" y="136" fill="#a8a2d4">Game A</text><text x="800" y="136" fill="#70a4b2">MID</text>
+              <text x="258" y="168" fill="#fff">▶ Main theme</text><text x="560" y="168" fill="#d9d5f5">Game B</text><text x="800" y="168" fill="#70a4b2">MID</text>
+              <text x="258" y="200">High score</text><text x="560" y="200" fill="#a8a2d4">Game B</text><text x="800" y="200" fill="#70a4b2">MID</text>
+              <text x="258" y="232">Loader tune</text><text x="560" y="232" fill="#a8a2d4">Game C</text><text x="800" y="232" fill="#70a4b2">MID</text>
+              <text x="258" y="264">Level 1</text><text x="560" y="264" fill="#a8a2d4">Game D</text><text x="800" y="264" fill="#70a4b2">MID</text>
+              <text x="258" y="296">Chip cover</text><text x="560" y="296" fill="#a8a2d4">Module archive</text><text x="800" y="296" fill="#b8c76f">XM</text>
+              <text x="258" y="328">Four channels</text><text x="560" y="328" fill="#a8a2d4">Module archive</text><text x="800" y="328" fill="#b8c76f">MOD</text>
+              <text x="258" y="360">Square dance</text><text x="560" y="360" fill="#a8a2d4">Module archive</text><text x="800" y="360" fill="#d99a8a">AHX</text>
+            </g>
+          </g>
+          <!-- transport -->
+          <rect x="0" y="450" width="960" height="90" fill="#352879"/>
+          <g fill="#fff" font-size="18"><text x="24" y="502">⏮</text><rect x="60" y="476" width="40" height="40" fill="#b8c76f"/><text x="72" y="503" fill="#0d0a24">▶</text><text x="114" y="502">⏹</text><text x="146" y="502">⏭</text></g>
+          <text x="196" y="482" fill="#fff" font-weight="700">Main theme</text>
+          <text x="196" y="502" fill="#a59cf0" font-size="11">Standard MIDI · 9 channels</text>
+          <rect x="196" y="514" width="520" height="6" fill="#0d0a24"/><rect x="196" y="514" width="190" height="6" fill="#b8c76f"/><rect x="382" y="509" width="8" height="16" fill="#fff"/>
+          <text x="730" y="521" fill="#a59cf0" font-size="11">1:04 / 2:51</text>
+          <g fill="#9ad284"><rect x="820" y="496" width="6" height="24"/><rect x="830" y="486" width="6" height="34"/><rect x="840" y="502" width="6" height="18"/><rect x="850" y="480" width="6" height="40"/><rect x="860" y="492" width="6" height="28"/><rect x="870" y="506" width="6" height="14"/><rect x="880" y="488" width="6" height="32"/><rect x="890" y="498" width="6" height="22"/></g>
+          <text x="820" y="472" fill="#a59cf0" font-size="11">VOL ▮▮▮▮▯  ⟳</text>
+        </svg>
+      </div>
+      <figcaption>Illustration of the layout, not a screenshot. Track names are placeholders.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="libraries" aria-labelledby="libraries-title">
+  <div class="wrap">
+    <p class="eyebrow">Pre-wired sources</p>
+    <h2 id="libraries-title">Six libraries on first launch.</h2>
+    <p class="section-lede">Each one is an entry in <code>libraries.json</code> that you can edit, switch off or replace. The notes say plainly how each source behaves.</p>
+    <div class="pills" role="group" aria-label="Filter libraries by content">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="midi" aria-pressed="false">MIDI</button>
+      <button type="button" data-filter="tracker" aria-pressed="false">Tracker</button>
+      <button type="button" data-filter="local" aria-pressed="false">Local</button>
+    </div>
+    <p class="sr-only" id="lib-count" role="status" aria-live="polite"></p>
+    <ul class="libs">
+      <li class="card lib k-cyan" data-tags="midi">
+        <span class="kind">midi_directory</span>
+        <h3>VGMusic Commodore 64/128</h3>
+        <span class="host"><a href="https://vgmusic.com">vgmusic.com</a></span>
+        <p>Fan-sequenced MIDI files of classic C64/128 game soundtracks, grouped by game.</p>
+        <p class="note"><b>Note</b> One listing page with a few hundred tracks. Refreshes quickly and streams file by file.</p>
+      </li>
+      <li class="card lib k-purple" data-tags="midi tracker">
+        <span class="kind">midi_and_mod_archive</span>
+        <h3>Mirsoft World of Game Music</h3>
+        <span class="host"><a href="https://mirsoft.info">mirsoft.info</a> · C64/128 section</span>
+        <p>Archive of game MIDIs and tracker modules, filtered to the Commodore 64/128 platform.</p>
+        <p class="note"><b>Note</b> Each game is a zip album that the player opens to list its tracks. The site was unreachable while this source was being built, so it was written and tested against archived copies of its pages. Expect rough edges.</p>
+      </li>
+      <li class="card lib k-red" data-tags="midi">
+        <span class="kind">archive_package</span>
+        <h3>Aminet C64 MIDI Packages</h3>
+        <span class="host"><a href="https://aminet.net">aminet.net</a></span>
+        <p>Amiga-era bundles such as <code>C64_MID.lha</code>. The player unpacks <code>.lha</code> and <code>.zip</code> packages itself.</p>
+        <p class="note"><b>Note</b> A small set: the default package holds nine MIDI files. Add more package paths in the config.</p>
+      </li>
+      <li class="card lib k-yellow" data-tags="tracker">
+        <span class="kind">tracker_archive</span>
+        <h3>The Mod Archive</h3>
+        <span class="host"><a href="https://modarchive.org">modarchive.org</a></span>
+        <p>The main home of .mod, .xm, .it, .s3m and .ahx modules, including C64 SID covers.</p>
+        <p class="note"><b>Note</b> Search-driven. It starts with the query <code>c64</code> and reads a few result pages; type your own search to pull in more.</p>
+      </li>
+      <li class="card lib k-green" data-tags="tracker">
+        <span class="kind">curated_collection</span>
+        <h3>Tiny Music</h3>
+        <span class="host"><a href="http://retrospekt.com.au">retrospekt.com.au</a></span>
+        <p>Curated highlights across MOD, XM, IT and S3M: about a thousand hand-picked modules.</p>
+        <p class="note"><b>Note</b> Published as one bundle of roughly 750 MB, so it is a one-time import into your local library, not a per-track stream. The inner RAR needs <code>bsdtar</code>, <code>unrar</code>, <code>7z</code> or <code>unar</code> on your system.</p>
+      </li>
+      <li class="card lib k-blue" data-tags="local midi tracker">
+        <span class="kind">local_folder</span>
+        <h3>Local Library</h3>
+        <span class="host"><code>~/Music/RetroTracks</code></span>
+        <p>Your own files, plus everything you save from the other sources. Scanned recursively.</p>
+        <p class="note"><b>Note</b> The folder is created on first launch. Change its location in Settings.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <p class="eyebrow">Under the hood</p>
+    <h2 id="how-title">How it works.</h2>
+    <p class="section-lede">A Rust workspace of five crates. The interface talks to two things: a library that finds files and an engine that plays them.</p>
+    <div class="diagram" tabindex="0" role="group" aria-label="Architecture diagram, scrolls horizontally on small screens">
+      <svg viewBox="0 0 1000 420" role="img" aria-labelledby="arch-title arch-desc" font-family="ui-monospace, Menlo, Consolas, monospace">
+        <title id="arch-title">Architecture of Retro Music Player</title>
+        <desc id="arch-desc">Six sources feed the library crate, which keeps a SQLite catalog and a file cache. A file from the cache goes to one of three decoders: libopenmpt for MOD, XM, IT and S3M; a Rust AHX port; or the MIDI sequencer with a SoundFont synthesiser. The decoder feeds the playback engine, which sends audio to the speakers or to a WAV file. The egui interface controls the library and the engine.</desc>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#a59cf0"/></marker>
+        </defs>
+        <g fill="none" stroke="#a59cf0" stroke-width="2" marker-end="url(#ah)">
+          <path d="M180 190H222"/><path d="M410 190H452"/>
+          <path d="M452 190C440 190 440 100 470 100"/><path d="M452 190C440 190 440 280 470 280"/>
+          <path d="M660 100C690 100 690 190 722 190"/><path d="M660 190H722"/><path d="M660 280C690 280 690 190 722 190"/>
+          <path d="M860 170C880 150 880 120 900 108"/><path d="M860 210C880 230 880 262 900 274"/>
+        </g>
+        <g fill="none" stroke="#70a4b2" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ah)">
+          <path d="M316 366V262"/><path d="M790 366V232"/>
+        </g>
+        <!-- sources -->
+        <text x="20" y="34" fill="#70a4b2" font-size="12" letter-spacing="2">SOURCES</text>
+        <g font-size="12">
+          <g fill="#151033" stroke="#6c5eb5" stroke-width="2">
+            <rect x="20" y="48" width="160" height="34"/><rect x="20" y="92" width="160" height="34"/><rect x="20" y="136" width="160" height="34"/>
+            <rect x="20" y="180" width="160" height="34"/><rect x="20" y="224" width="160" height="34"/><rect x="20" y="268" width="160" height="34"/>
+          </g>
+          <g fill="#d9d5f5">
+            <text x="32" y="70">VGMusic</text><text x="32" y="114">Mirsoft</text><text x="32" y="158">Aminet .lha</text>
+            <text x="32" y="202">The Mod Archive</text><text x="32" y="246">Tiny Music</text><text x="32" y="290">Local folder</text>
+          </g>
+        </g>
+        <!-- library -->
+        <text x="232" y="34" fill="#70a4b2" font-size="12" letter-spacing="2">RETRO-LIBRARY</text>
+        <rect x="232" y="48" width="178" height="214" fill="#352879" stroke="#b8c76f" stroke-width="2"/>
+        <g font-size="12" fill="#fff">
+          <text x="246" y="76" font-weight="700">Fetch + parse</text><text x="246" y="94" fill="#d9d5f5">listings, search</text>
+          <rect x="246" y="112" width="150" height="56" fill="#0d0a24"/><text x="258" y="136" font-weight="700">SQLite catalog</text><text x="258" y="154" fill="#a8a2d4">offline fallback</text>
+          <rect x="246" y="180" width="150" height="68" fill="#0d0a24"/><text x="258" y="204" font-weight="700">File cache</text><text x="258" y="222" fill="#a8a2d4">LRU, unpacks</text><text x="258" y="238" fill="#a8a2d4">.lha / .zip</text>
+        </g>
+        <!-- decoders -->
+        <text x="470" y="34" fill="#70a4b2" font-size="12" letter-spacing="2">DECODERS</text>
+        <g font-size="12">
+          <rect x="470" y="66" width="190" height="68" fill="#151033" stroke="#b8c76f" stroke-width="2"/>
+          <text x="484" y="92" fill="#fff" font-weight="700">libopenmpt</text><text x="484" y="112" fill="#b8c76f">MOD XM IT S3M</text>
+          <rect x="470" y="156" width="190" height="68" fill="#151033" stroke="#d99a8a" stroke-width="2"/>
+          <text x="484" y="182" fill="#fff" font-weight="700">AHX replayer</text><text x="484" y="202" fill="#d99a8a">Rust port · AHX HVL</text>
+          <rect x="470" y="246" width="190" height="68" fill="#151033" stroke="#70a4b2" stroke-width="2"/>
+          <text x="484" y="272" fill="#fff" font-weight="700">MIDI sequencer</text><text x="484" y="292" fill="#a9d3de">rustysynth + SoundFont</text>
+        </g>
+        <!-- engine -->
+        <text x="722" y="34" fill="#70a4b2" font-size="12" letter-spacing="2">RETRO-AUDIO</text>
+        <rect x="722" y="148" width="138" height="84" fill="#352879" stroke="#9ad284" stroke-width="2"/>
+        <g font-size="12"><text x="736" y="176" fill="#fff" font-weight="700">Engine</text><text x="736" y="196" fill="#d9d5f5">transport, fades</text><text x="736" y="214" fill="#d9d5f5">volume, levels</text></g>
+        <!-- outputs -->
+        <g font-size="12">
+          <rect x="900" y="84" width="84" height="46" fill="#151033" stroke="#9ad284" stroke-width="2"/><text x="912" y="112" fill="#fff">Speakers</text>
+          <rect x="900" y="252" width="84" height="46" fill="#151033" stroke="#9ad284" stroke-width="2"/><text x="912" y="280" fill="#fff">WAV file</text>
+        </g>
+        <!-- ui -->
+        <rect x="232" y="368" width="628" height="40" fill="#6c5eb5"/>
+        <text x="246" y="393" fill="#fff" font-size="13" font-weight="700">egui interface: browser · transport · settings</text>
+        <text x="330" y="330" fill="#a9d3de" font-size="11">search, fetch, save</text>
+        <text x="802" y="330" fill="#a9d3de" font-size="11">play, seek</text>
+      </svg>
+    </div>
+    <ul class="crates">
+      <li><code>retro-library</code>Config, the six sources, SQLite catalog, download cache.</li>
+      <li><code>retro-tracker</code>libopenmpt bindings and the AHX/HVL replayer.</li>
+      <li><code>retro-midi</code>MIDI sequencer, SoundFont synthesis, the built-in font.</li>
+      <li><code>retro-audio</code>The decoder contract, playback engine and audio output.</li>
+      <li><code>retro-music-player</code>The egui desktop app and command line.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="install" aria-labelledby="install-title">
+  <div class="wrap">
+    <p class="eyebrow">Quick start</p>
+    <h2 id="install-title">Get it running.</h2>
+    <p class="section-lede">Packaged builds are published on the Releases page when a version is tagged. Building from source always works and needs only Rust and a C++ compiler.</p>
+    <p class="callout"><b>Check Releases first.</b> If <a href="https://github.com/bsommers/retro-music-player/releases">the Releases page</a> has a download for your system, use it and skip the build. If it is empty, follow the steps below.</p>
+
+    <div class="tabs">
+      <div role="tablist" aria-label="Operating system">
+        <button type="button" role="tab" id="tab-macos" data-os="macos" aria-controls="panel-macos" aria-selected="true">macOS</button>
+        <button type="button" role="tab" id="tab-linux" data-os="linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">Linux</button>
+        <button type="button" role="tab" id="tab-windows" data-os="windows" aria-controls="panel-windows" aria-selected="false" tabindex="-1">Windows</button>
+      </div>
+
+      <div role="tabpanel" id="panel-macos" aria-labelledby="tab-macos" tabindex="0">
+        <ol class="steps">
+          <li><h3>Install the prerequisites</h3>
+            <p>The Xcode Command Line Tools provide the C++ compiler. Rust comes from <a href="https://rustup.rs">rustup.rs</a>.</p>
+            <div class="term"><div class="term-head"><span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="p">$ </span>xcode-select --install</code></pre></div></li>
+          <li><h3>Build and run</h3>
+            <div class="term"><div class="term-head"><span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="p">$ </span>git clone https://github.com/bsommers/retro-music-player.git
+<span class="p">$ </span>cd retro-music-player
+<span class="p">$ </span>cargo build --release
+<span class="p">$ </span>./target/release/retro-music-player</code></pre></div></li>
+          <li><h3>Optional: make an app bundle</h3>
+            <div class="term"><div class="term-head"><span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="p">$ </span>./scripts/package-macos.sh</code></pre></div></li>
+        </ol>
+      </div>
+
+      <div role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" tabindex="0" hidden>
+        <ol class="steps">
+          <li><h3>Install the prerequisites</h3>
+            <p>A C++ compiler, pkg-config and the ALSA headers. Shown for Debian and Ubuntu; <a href="https://github.com/bsommers/retro-music-player/blob/main/docs/BUILDING.md">BUILDING.md</a> lists other distributions. Rust comes from <a href="https://rustup.rs">rustup.rs</a>.</p>
+            <div class="term"><div class="term-head"><span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="p">$ </span>sudo apt install build-essential pkg-config libasound2-dev</code></pre></div></li>
+          <li><h3>Build and run</h3>
+            <div class="term"><div class="term-head"><span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="p">$ </span>git clone https://github.com/bsommers/retro-music-player.git
+<span class="p">$ </span>cd retro-music-player
+<span class="p">$ </span>cargo build --release
+<span class="p">$ </span>./target/release/retro-music-player</code></pre></div></li>
+          <li><h3>Optional: make a package</h3>
+            <div class="term"><div class="term-head"><span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="p">$ </span>./scripts/package-linux.sh</code></pre></div></li>
+        </ol>
+      </div>
+
+      <div role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" tabindex="0" hidden>
+        <ol class="steps">
+          <li><h3>Install the prerequisites</h3>
+            <p>Rust with the MSVC toolchain from <a href="https://rustup.rs">rustup.rs</a>, and the Visual Studio Build Tools with the “Desktop development with C++” workload.</p></li>
+          <li><h3>Build and run</h3>
+            <div class="term"><div class="term-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="p">&gt; </span>git clone https://github.com/bsommers/retro-music-player.git
+<span class="p">&gt; </span>cd retro-music-player
+<span class="p">&gt; </span>cargo build --release
+<span class="p">&gt; </span>.\target\release\retro-music-player.exe</code></pre></div></li>
+          <li><h3>Optional: make a zip</h3>
+            <div class="term"><div class="term-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="p">&gt; </span>.\scripts\package-windows.ps1</code></pre></div>
+            <p>The Windows build has been set up but was developed on macOS. If it fails for you, please <a href="https://github.com/bsommers/retro-music-player/issues">open an issue</a>.</p></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="config" aria-labelledby="config-title">
+  <div class="wrap">
+    <p class="eyebrow">Make it yours</p>
+    <h2 id="config-title">One file: <code>libraries.json</code>.</h2>
+    <p class="section-lede">Everything in Settings is saved to this file, and you can edit it by hand. A file that fails validation is reported and left untouched; it is never overwritten silently.</p>
+    <div class="two">
+      <div>
+        <div class="term"><div class="term-head"><span>libraries.json · excerpt</span><button type="button" class="copy">Copy</button></div>
+<pre><code>{
+  <span class="k">"version"</span>: <span class="n">1</span>,
+  <span class="k">"settings"</span>: {
+    <span class="k">"soundfont_path"</span>: <span class="n">null</span>,
+    <span class="k">"cache_limit_mb"</span>: <span class="n">1024</span>,
+    <span class="k">"local_library_path"</span>: <span class="s">"~/Music/RetroTracks"</span>,
+    <span class="k">"playback"</span>: {
+      <span class="k">"volume"</span>: <span class="n">0.8</span>,
+      <span class="k">"loop"</span>: <span class="n">false</span>,
+      <span class="k">"stereo_separation"</span>: <span class="n">100</span>,
+      <span class="k">"interpolation"</span>: <span class="s">"default"</span>
+    }
+  },
+  <span class="k">"libraries"</span>: [
+    {
+      <span class="k">"id"</span>: <span class="s">"vgmusic-c64"</span>,
+      <span class="k">"name"</span>: <span class="s">"VGMusic Commodore 64/128"</span>,
+      <span class="k">"kind"</span>: <span class="s">"midi_directory"</span>,
+      <span class="k">"base_url"</span>: <span class="s">"https://vgmusic.com"</span>,
+      <span class="k">"description"</span>: <span class="s">"Fan-sequenced MIDI files of classic C64/128 game soundtracks."</span>,
+      <span class="k">"enabled"</span>: <span class="n">true</span>,
+      <span class="k">"options"</span>: {
+        <span class="k">"start_paths"</span>: [<span class="s">"/music/computer/commodore/commodore/"</span>]
+      }
+    },
+    {
+      <span class="k">"id"</span>: <span class="s">"modarchive"</span>,
+      <span class="k">"name"</span>: <span class="s">"The Mod Archive"</span>,
+      <span class="k">"kind"</span>: <span class="s">"tracker_archive"</span>,
+      <span class="k">"base_url"</span>: <span class="s">"https://modarchive.org"</span>,
+      <span class="k">"enabled"</span>: <span class="n">true</span>,
+      <span class="k">"options"</span>: { <span class="k">"search_query"</span>: <span class="s">"c64"</span>, <span class="k">"max_pages"</span>: <span class="n">3</span> }
+    },
+    {
+      <span class="k">"id"</span>: <span class="s">"local"</span>,
+      <span class="k">"name"</span>: <span class="s">"Local Library Directory"</span>,
+      <span class="k">"kind"</span>: <span class="s">"local_folder"</span>,
+      <span class="k">"path"</span>: <span class="s">"~/Music/RetroTracks"</span>,
+      <span class="k">"enabled"</span>: <span class="n">true</span>
+    }
+  ]
+}</code></pre></div>
+      </div>
+      <div>
+        <h3>Things people change</h3>
+        <dl class="deflist">
+          <dt>Another VGMusic section</dt>
+          <dd>Copy the <code>vgmusic-c64</code> entry, give it a new <code>id</code>, and point <code>start_paths</code> at a different directory page.</dd>
+          <dt>A different Mod Archive search</dt>
+          <dd>Change <code>search_query</code>, and raise <code>max_pages</code> to index more results per refresh.</dd>
+          <dt>More Aminet packages</dt>
+          <dd>Add paths to <code>packages</code> on the <code>archive_package</code> entry, for example <code>mods/misc/C64_MID.lha</code>.</dd>
+          <dt>Your own SoundFont</dt>
+          <dd>Set <code>soundfont_path</code> to an <code>.sf2</code> file. Leave it <code>null</code> to use the fetched GM font if there is one, otherwise the built-in chip font.</dd>
+          <dt>Switch a source off</dt>
+          <dd>Set <code>enabled</code> to <code>false</code>. It stays in the file and out of the browser.</dd>
+        </dl>
+        <table class="paths">
+          <caption class="sr-only">Where libraries.json lives on each operating system</caption>
+          <thead><tr><th scope="col">System</th><th scope="col">Config file</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">macOS</th><td><code>~/Library/Application Support/RetroMusicPlayer/libraries.json</code></td></tr>
+            <tr><th scope="row">Linux</th><td><code>~/.config/retromusicplayer/libraries.json</code></td></tr>
+            <tr><th scope="row">Windows</th><td><code>%APPDATA%\RetroMusicPlayer\config\libraries.json</code></td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:18px"><a href="https://github.com/bsommers/retro-music-player/blob/main/docs/CONFIGURATION.md">Every field, explained, in CONFIGURATION.md</a></p>
+      </div>
+    </div>
+
+    <h3 style="margin:44px 0 14px">From the command line</h3>
+    <div class="term"><div class="term-head"><span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre><code><span class="c nocopy"># Open the player
+</span><span class="p">$ </span>retro-music-player
+
+<span class="c nocopy"># Render a module or MIDI file to WAV, with no window and no sound card
+</span><span class="p">$ </span>retro-music-player --render song.xm --out song.wav
+
+<span class="c nocopy"># List every option
+</span><span class="p">$ </span>retro-music-player --help</code></pre></div>
+  </div>
+</section>
+
+<section id="docs" aria-labelledby="docs-title">
+  <div class="wrap">
+    <p class="eyebrow">Read more</p>
+    <h2 id="docs-title">Documentation.</h2>
+    <p class="section-lede">The full documentation lives in the repository and opens on GitHub.</p>
+    <ul class="docs">
+      <li><a href="https://github.com/bsommers/retro-music-player/blob/main/docs/USER_GUIDE.md"><b>User guide</b><span>Browsing, streaming, saving, transport and settings.</span></a></li>
+      <li><a href="https://github.com/bsommers/retro-music-player/blob/main/docs/CONFIGURATION.md"><b>Configuration</b><span>Every field in <code>libraries.json</code>, with examples.</span></a></li>
+      <li><a href="https://github.com/bsommers/retro-music-player/blob/main/docs/SOURCES.md"><b>Sources</b><span>How each of the six libraries is indexed, and its limits.</span></a></li>
+      <li><a href="https://github.com/bsommers/retro-music-player/blob/main/docs/ARCHITECTURE.md"><b>Architecture</b><span>Crates, the decoder contract and the audio thread.</span></a></li>
+      <li><a href="https://github.com/bsommers/retro-music-player/blob/main/docs/BUILDING.md"><b>Building</b><span>Prerequisites and packaging for macOS, Linux and Windows.</span></a></li>
+      <li><a href="https://github.com/bsommers/retro-music-player/blob/main/docs/TESTING.md"><b>Testing</b><span>What the test suite covers and how to run it.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h2>Retro Music Player</h2>
+        <p>Open source under the <a href="https://github.com/bsommers/retro-music-player/blob/main/LICENSE">Apache License 2.0</a>.</p>
+        <ul>
+          <li><a href="https://github.com/bsommers/retro-music-player">Source code</a></li>
+          <li><a href="https://github.com/bsommers/retro-music-player/releases">Releases</a></li>
+          <li><a href="https://github.com/bsommers/retro-music-player/issues">Report a problem</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Built on</h2>
+        <ul>
+          <li><a href="https://lib.openmpt.org/libopenmpt/">libopenmpt</a> (BSD-3-Clause): module playback</li>
+          <li><a href="https://github.com/pete-gordon/hivelytracker">HivelyTracker</a> (BSD-3-Clause): the replayer the AHX port follows</li>
+          <li><a href="https://github.com/sinshu/rustysynth">rustysynth</a> (MIT): SoundFont synthesis</li>
+          <li><a href="https://github.com/emilk/egui">egui</a> (MIT / Apache-2.0): the interface</li>
+        </ul>
+      </div>
+      <div>
+        <h2>About the music</h2>
+        <p>The player ships with no music. Every track belongs to its composer or sequencer and is served by the archive that hosts it. Please respect each site's terms, and support the people who keep these libraries alive.</p>
+        <p>Not affiliated with any of the listed sites or with Commodore.</p>
+      </div>
+    </div>
+    <p class="ready" aria-hidden="true">READY.</p>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

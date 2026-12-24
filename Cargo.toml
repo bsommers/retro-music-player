@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/retro-audio", "crates/retro-tracker", "crates/retro-midi", "crates/retro-library", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/bsommers/retro-music-player"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
+# Decoders are far too slow unoptimised; keep dev builds usable for audio.
+[profile.dev.package."*"]
+opt-level = 2
+[profile.dev]
+opt-level = 1

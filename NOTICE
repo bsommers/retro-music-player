@@ -1,0 +1,24 @@
+Retro Music Player
+Copyright 2026 Bill Sommers
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party software:
+
+* libopenmpt 0.8.11 (BSD 3-Clause), Copyright (c) 2004-2026 OpenMPT Project
+  Developers and Contributors, Copyright (c) 1997-2003 Olivier Lapicque.
+  Vendored, unmodified, in crates/retro-tracker/vendor/libopenmpt together
+  with its bundled miniz (MIT), minimp3 (CC0-1.0) and stb_vorbis
+  (MIT / public domain).
+
+* The AHX/HVL replayer in crates/retro-tracker/src/hvl/replay.rs is a Rust
+  port of the HivelyTracker replayer (BSD 3-Clause),
+  Copyright (c) 2006-2018 Pete Gordon. Licence text:
+  crates/retro-tracker/vendor/hivelytracker/LICENSE.
+
+* Rust crates listed in Cargo.lock, under their respective licences.
+
+See THIRD_PARTY_LICENSES.md for the full breakdown.
+
+Retro Music Player ships no music. Tracks it downloads on request remain the
+property of their authors and of the sites that host them.

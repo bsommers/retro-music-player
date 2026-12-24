@@ -1,0 +1,11 @@
+[package]
+name = "retro-audio"
+description = "Decoder contract, playback engine and audio output for Retro Music Player"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cpal = "0.18.2"
+

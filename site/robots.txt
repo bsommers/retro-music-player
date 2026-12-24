@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bsommers.github.io/retro-music-player/sitemap.xml

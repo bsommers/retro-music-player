@@ -1,0 +1,15 @@
+[package]
+name = "retro-midi"
+description = "Standard MIDI file playback through SoundFont synthesis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+retro-audio = { path = "../retro-audio" }
+# MIT. Pure-Rust SoundFont synthesizer.
+rustysynth = "1.3.8"
+# Unlicense. MIDI file parser; the default "parallel" feature would pull in
+# rayon, which a player opening one file at a time has no use for.
+midly = { version = "0.5.3", default-features = false, features = ["std", "alloc"] }

@@ -1,0 +1,34 @@
+[package]
+name = "retro-music-player"
+description = "Cross-platform player for MIDI and tracker modules with built-in retro music libraries"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "retro_music_player"
+path = "src/lib.rs"
+
+[[bin]]
+name = "retro-music-player"
+path = "src/main.rs"
+
+[dependencies]
+retro-audio = { path = "../crates/retro-audio" }
+retro-tracker = { path = "../crates/retro-tracker" }
+retro-midi = { path = "../crates/retro-midi" }
+retro-library = { path = "../crates/retro-library" }
+# glow keeps the binary small and starts fast; the bundled monochrome emoji
+# font makes the transport glyphs look the same on every OS.
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "wayland", "x11"] }
+egui = { version = "0.38.1", features = ["monochrome_emoji_fonts"] }
+egui_extras = "0.38.1"
+rfd = "0.18.0"
+lexopt = "0.3.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"

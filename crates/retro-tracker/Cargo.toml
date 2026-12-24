@@ -1,0 +1,16 @@
+[package]
+name = "retro-tracker"
+description = "Tracker module decoding (MOD/XM/IT/S3M via libopenmpt, AHX/HVL via a Rust port of hvl_replay)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+build = "build.rs"
+# Vendored libopenmpt is BSD-3-Clause; the AHX/HVL replayer is a port of
+# BSD-3-Clause code. See vendor/README.md.
+
+[dependencies]
+retro-audio = { path = "../retro-audio" }
+
+[build-dependencies]
+cc = { version = "1", features = ["parallel"] }
