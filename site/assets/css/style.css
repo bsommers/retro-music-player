@@ -289,6 +289,15 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -.
 }
 .callout b { font-family: var(--mono); color: #a9d3de; letter-spacing: .06em; }
 
+.downloads { border: 2px solid var(--cyan); background: rgba(112, 164, 178, .09); padding: 20px 22px; margin: 0 0 40px; }
+.downloads h3 { font-size: 1rem; margin: 0 0 16px; }
+.downloads ul { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.downloads li { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.downloads li span { color: var(--muted); font-size: .9rem; }
+.downloads p { color: var(--muted); font-size: .92rem; margin: 0; }
+.build-title { font-size: 1.1rem; margin: 0 0 18px; }
+@media (max-width: 720px) { .downloads ul { grid-template-columns: 1fr; } }
+
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
 @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
 .deflist { margin: 0; }

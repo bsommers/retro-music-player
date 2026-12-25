@@ -56,7 +56,7 @@
       <h1 id="hero-title">Press play on <span>1987.</span></h1>
       <p class="lede">A desktop player for <strong>tracker modules and MIDI</strong> that already knows where the good stuff lives. Browse classic C64 game MIDIs and module archives, stream a track with one click, keep the ones you love.</p>
       <div class="cta">
-        <a class="btn" href="https://github.com/bsommers/retro-music-player/releases">
+        <a class="btn" href="#download">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7h3l-4 5-4-5h3zM2 14h12v1H2z"/></svg>Download
         </a>
         <a class="btn alt" href="https://github.com/bsommers/retro-music-player">
@@ -309,8 +309,19 @@
   <div class="wrap">
     <p class="eyebrow">Quick start</p>
     <h2 id="install-title">Get it running.</h2>
-    <p class="section-lede">Packaged builds are published on the Releases page when a version is tagged. Building from source always works and needs only Rust and a C++ compiler.</p>
-    <p class="callout"><b>Check Releases first.</b> If <a href="https://github.com/bsommers/retro-music-player/releases">the Releases page</a> has a download for your system, use it and skip the build. If it is empty, follow the steps below.</p>
+    <p class="section-lede">Download the packaged build for your system, or build from source with only Rust and a C++ compiler.</p>
+
+    <div class="downloads" id="download">
+      <h3>Download version 0.1.0</h3>
+      <ul>
+        <li><a class="btn" href="https://github.com/bsommers/retro-music-player/releases/download/v0.1.0/retro-music-player-0.1.0-macos-universal.dmg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7h3l-4 5-4-5h3zM2 14h12v1H2z"/></svg>macOS</a><span>Disk image, Apple Silicon and Intel. 18 MB.</span></li>
+        <li><a class="btn" href="https://github.com/bsommers/retro-music-player/releases/download/v0.1.0/retro-music-player-0.1.0-linux-x86_64.tar.gz"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7h3l-4 5-4-5h3zM2 14h12v1H2z"/></svg>Linux</a><span>Tarball for x86_64, with <code>install.sh</code>. 11 MB.</span></li>
+        <li><a class="btn" href="https://github.com/bsommers/retro-music-player/releases/download/v0.1.0/retro-music-player-0.1.0-windows-x86_64.zip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7h3l-4 5-4-5h3zM2 14h12v1H2z"/></svg>Windows</a><span>Portable zip for x86_64. 8 MB.</span></li>
+      </ul>
+      <p><b>macOS first launch:</b> the app is not notarized, so right-click it and choose <b>Open</b> the first time. Release notes and older versions are on <a href="https://github.com/bsommers/retro-music-player/releases">the Releases page</a>.</p>
+    </div>
+
+    <h3 class="build-title">Or build from source</h3>
 
     <div class="tabs">
       <div role="tablist" aria-label="Operating system">
