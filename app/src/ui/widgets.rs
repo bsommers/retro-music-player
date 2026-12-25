@@ -159,6 +159,69 @@ pub fn spinner(ui: &mut egui::Ui, size: f32) -> egui::Response {
     response
 }
 
+/// Transport symbols, painted as shapes so they never depend on a font
+/// having the glyph.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Icon {
+    Previous,
+    Play,
+    Pause,
+    Stop,
+    Next,
+}
+
+fn paint_icon(painter: &egui::Painter, icon: Icon, center: egui::Pos2, color: Color32) {
+    let triangle = |tip_x: f32, base_x: f32| {
+        painter.add(egui::Shape::convex_polygon(
+            vec![
+                pos2(base_x, center.y - 6.0),
+                pos2(tip_x, center.y),
+                pos2(base_x, center.y + 6.0),
+            ],
+            color,
+            Stroke::NONE,
+        ));
+    };
+    let bar = |left: f32, width: f32| {
+        painter.rect_filled(
+            Rect::from_min_size(pos2(left, center.y - 6.0), vec2(width, 12.0)),
+            0.0,
+            color,
+        );
+    };
+    match icon {
+        Icon::Play => triangle(center.x + 6.0, center.x - 4.0),
+        Icon::Pause => {
+            bar(center.x - 5.5, 4.0);
+            bar(center.x + 1.5, 4.0);
+        }
+        Icon::Stop => bar(center.x - 6.0, 12.0),
+        Icon::Next => {
+            triangle(center.x + 3.5, center.x - 6.5);
+            bar(center.x + 4.0, 2.5);
+        }
+        Icon::Previous => {
+            triangle(center.x - 3.5, center.x + 6.5);
+            bar(center.x - 6.5, 2.5);
+        }
+    }
+}
+
+/// A transport button showing a painted [`Icon`]. Returns true when clicked.
+pub fn icon_button(ui: &mut egui::Ui, icon: Icon, tip: &str, enabled: bool) -> bool {
+    let response = ui.add_enabled(enabled, egui::Button::new("").min_size(vec2(34.0, 28.0)));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tip));
+    if ui.is_rect_visible(response.rect) {
+        let color = if enabled {
+            ui.style().interact(&response).fg_stroke.color
+        } else {
+            theme::TEXT_DIM.gamma_multiply(0.45)
+        };
+        paint_icon(ui.painter(), icon, response.rect.center(), color);
+    }
+    response.on_hover_text(tip).clicked()
+}
+
 /// A small rounded tag, used for format names and status badges.
 pub fn badge(ui: &mut egui::Ui, text: &str, color: Color32) -> egui::Response {
     let galley = ui.painter().layout_no_wrap(
@@ -188,5 +251,43 @@ mod tests {
         assert_eq!(human_size(512), "512 B");
         assert_eq!(human_size(2048), "2 KB");
         assert_eq!(human_size(5 * 1024 * 1024), "5.0 MB");
+    }
+}
+
+#[cfg(test)]
+mod glyph_tests {
+    use eframe::egui;
+
+    /// Every `\u{..}` escape in the UI sources must have a glyph in the fonts
+    /// the app ships, or it renders as a hollow box.
+    #[test]
+    fn ui_glyphs_are_in_the_bundled_fonts() {
+        let sources = [
+            include_str!("browser.rs"),
+            include_str!("mod.rs"),
+            include_str!("settings.rs"),
+            include_str!("sidebar.rs"),
+            include_str!("transport.rs"),
+        ];
+        let ctx = egui::Context::default();
+        crate::theme::apply(&ctx);
+        let mut output = ctx.run_ui(egui::RawInput::default(), |_| {});
+        output.textures_delta.clear();
+        let font = egui::FontId::proportional(14.0);
+        let mut missing = Vec::new();
+        for source in sources {
+            for part in source.split("\\u{").skip(1) {
+                let hex = part.split('}').next().unwrap_or("");
+                let Some(c) = u32::from_str_radix(hex, 16).ok().and_then(char::from_u32) else {
+                    continue;
+                };
+                if !ctx.fonts_mut(|f| f.has_glyph(&font, c)) {
+                    missing.push(format!("U+{:04X}", c as u32));
+                }
+            }
+        }
+        missing.sort();
+        missing.dedup();
+        assert!(missing.is_empty(), "no glyph for {missing:?}");
     }
 }

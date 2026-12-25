@@ -52,7 +52,7 @@ impl Main {
             changed |= response.changed();
             let submitted =
                 response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            if !self.query.is_empty() && ui.small_button("\u{2715}").on_hover_text("Clear").clicked() {
+            if !self.query.is_empty() && ui.small_button("\u{00d7}").on_hover_text("Clear").clicked() {
                 self.query.clear();
                 changed = true;
             }
@@ -217,7 +217,7 @@ impl Main {
                                 action = Some(RowAction::Open(index));
                             }
                         } else if track.is_local() {
-                            ui.colored_label(theme::TEXT_DIM, "\u{2713} local")
+                            ui.colored_label(theme::TEXT_DIM, "\u{2714} local")
                                 .on_hover_text("Already on this computer");
                         } else if saving.iter().any(|k| k.ends_with(&key)) {
                             widgets::spinner(ui, 12.0);

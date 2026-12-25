@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The transport buttons (previous, play, pause, stop, next) showed hollow
+  boxes because the bundled fonts lack those symbols. They are now drawn as
+  shapes. The search "clear" button and the "local" tick had the same problem
+  and use symbols the fonts do have.
+
 ## [0.1.0] - 2026-12-24
 
 First release.

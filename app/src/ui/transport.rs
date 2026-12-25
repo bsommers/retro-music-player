@@ -4,17 +4,9 @@
 use eframe::egui::{self, RichText};
 use retro_audio::{Interpolation, PlayState};
 
-use super::{widgets, Main};
+use super::widgets::{self, Icon};
+use super::Main;
 use crate::theme;
-
-fn transport_button(ui: &mut egui::Ui, glyph: &str, tip: &str, enabled: bool) -> bool {
-    ui.add_enabled(
-        enabled,
-        egui::Button::new(RichText::new(glyph).size(16.0)).min_size(egui::vec2(34.0, 28.0)),
-    )
-    .on_hover_text(tip)
-    .clicked()
-}
 
 impl Main {
     pub(super) fn transport(&mut self, ui: &mut egui::Ui) {
@@ -73,18 +65,18 @@ impl Main {
 
         // ---- transport + seek ------------------------------------------
         ui.horizontal(|ui| {
-            if transport_button(ui, "\u{23ee}", "Previous / restart", loaded || self.playlist.has_prev()) {
+            if widgets::icon_button(ui, Icon::Previous, "Previous / restart", loaded || self.playlist.has_prev()) {
                 self.previous_track();
             }
-            let (glyph, tip) = if playing { ("\u{23f8}", "Pause (Space)") } else { ("\u{25b6}", "Play (Space)") };
-            if transport_button(ui, glyph, tip, true) {
+            let (icon, tip) = if playing { (Icon::Pause, "Pause (Space)") } else { (Icon::Play, "Play (Space)") };
+            if widgets::icon_button(ui, icon, tip, true) {
                 self.toggle_play();
             }
-            if transport_button(ui, "\u{23f9}", "Stop", loaded) {
+            if widgets::icon_button(ui, Icon::Stop, "Stop", loaded) {
                 self.engine.stop();
                 self.seek_hold = None;
             }
-            if transport_button(ui, "\u{23ed}", "Next", self.playlist.has_next()) {
+            if widgets::icon_button(ui, Icon::Next, "Next", self.playlist.has_next()) {
                 self.next_track();
             }
 
