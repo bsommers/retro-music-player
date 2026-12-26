@@ -136,11 +136,19 @@ with Pillow).
 - `.github/workflows/ci.yml` builds and tests the workspace on Ubuntu, macOS
   and Windows for every push to `main` and every pull request.
 - `.github/workflows/release.yml` runs when a `v*` tag is pushed. It runs the
-  packaging script on each OS and attaches the results to a GitHub Release.
+  packaging script on each OS and attaches the results to a GitHub Release:
+  a universal `.dmg`, a Linux `.tar.gz` and `.AppImage`, and a Windows `.zip`.
+  The Linux job installs a pinned, checksum-verified `appimagetool`.
+- The same workflow can be started by hand as a packaging dry run. It builds
+  the packages and keeps them as workflow artifacts without publishing.
 
 ```sh
-git tag v0.1.0 && git push origin v0.1.0
+gh workflow run release.yml --ref main          # dry run, nothing published
+git tag -a v0.1.1 -m "Retro Music Player 0.1.1" && git push origin v0.1.1
 ```
+
+After a release, update the download links in `site/index.html`, which name
+the version.
 
 ## What has and has not been verified
 
