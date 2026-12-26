@@ -349,7 +349,7 @@ fn offline_render_and_levels() {
     let mut d = Sine::new(RATE, 1.0);
     let all = render_to_vec(&mut d, 5.0);
     assert_eq!(all.len(), RATE as usize * 2, "stops at end of track");
-    assert!((rms(&all) - 0.7071).abs() < 0.01);
+    assert!((rms(&all) - std::f32::consts::FRAC_1_SQRT_2).abs() < 0.01);
     assert!((peak(&all) - 1.0).abs() < 0.01);
 
     let mut d = Sine::new(RATE, 10.0);

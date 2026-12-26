@@ -9,6 +9,9 @@ build = "build.rs"
 # Vendored libopenmpt is BSD-3-Clause; the AHX/HVL replayer is a port of
 # BSD-3-Clause code. See vendor/README.md.
 
+[lints]
+workspace = true
+
 [dependencies]
 retro-audio = { path = "../retro-audio" }
 

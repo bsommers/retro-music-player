@@ -8,6 +8,12 @@ edition = "2021"
 license = "Apache-2.0"
 repository = "https://github.com/bsommers/retro-music-player"
 
+# MSRV is 1.80, and `as_chunks` was stabilised later, so `chunks_exact` with a
+# constant size is deliberate. (Toolchains that predate this lint will report
+# it as unknown; that is harmless.)
+[workspace.lints.clippy]
+chunks_exact_to_as_chunks = "allow"
+
 [profile.release]
 opt-level = 3
 lto = "thin"
