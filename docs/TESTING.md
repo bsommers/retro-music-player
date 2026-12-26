@@ -21,8 +21,15 @@ cargo test -p retro-library
 cargo test -p retro-music-player
 cargo test -p retro-library vgmusic        # tests whose name contains "vgmusic"
 cargo test --workspace -- --nocapture      # show test output
-cargo clippy --workspace --all-targets     # lints
+cargo fmt --all --check                                  # formatting (rustfmt.toml)
+cargo clippy --workspace --all-targets -- -D warnings    # lints
 ```
+
+CI runs the last two as a separate "Format and lint" job on Linux and fails
+on any formatting difference or clippy warning. The one lint switched off for
+the whole workspace is `clippy::chunks_exact_to_as_chunks` (in the root
+`Cargo.toml`), because `as_chunks` is newer than the declared minimum Rust
+version.
 
 Test audio is generated in code. There are no music files or SoundFonts in
 the repository; the only fixtures are trimmed HTML pages saved from the real
