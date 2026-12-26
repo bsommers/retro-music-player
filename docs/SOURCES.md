@@ -39,7 +39,7 @@ has never been indexed shows an error instead.
 | Library | `kind` | Indexed as | Site search | Verified live |
 |---|---|---|---|---|
 | VGMusic Commodore 64/128 | `midi_directory` | individual `.mid` files | no (local filter) | yes: 317 tracks listed, one streamed |
-| Mirsoft World of Game Music | `midi_and_mod_archive` | one zip "album" per game | yes | **no**: server timed out; tested on archived snapshots only |
+| Mirsoft World of Game Music | `midi_and_mod_archive` | one zip "album" per game | yes | **no**: host unreachable (connect timeout, re-checked 2026-12-26); tested on archived snapshots only |
 | Aminet C64 MIDI Packages | `archive_package` | members of configured packages | yes (music packages) | yes: `C64_MID.lha` indexed, member extracted |
 | The Mod Archive | `tracker_archive` | individual modules | yes | yes: 85 tracks for "c64", one streamed |
 | Tiny Music | `curated_collection` | local files after import | no | page located; full import not run |
@@ -81,14 +81,28 @@ re-run them.
   when a download is requested.
 * **Search.** The site's free-text field is used for site search, still
   restricted to the configured platform.
-* **Status: not verified against the live server.** Every connection attempt
-  from the development machine timed out. The parser, pager and token code
-  were written from, and are tested against, archived snapshots of the real
-  pages (saved as `fixtures/mirsoft_gamemids.html` and
-  `mirsoft_gamemods.html`). Listing with the platform filter, the rebuilt
-  download token and the contents of a real zip have never run end to end
-  against mirsoft.info. If the site is unreachable the source reports a
-  network error and the rest of the app is unaffected.
+* **Status: not verified against the live server.** The host has been
+  unreachable from the development machine every time it was tried. The last
+  check, on 2026-12-26: `mirsoft.info` and `www.mirsoft.info` resolve to one
+  address, which accepts no TCP connection on port 80 or 443 and does not
+  answer ping, so `http://` and `https://` both end in a connect timeout
+  while other sites answer normally. No HTTP status, redirect or page was
+  ever received, so there is no live markup to compare the parser with. The
+  Wayback Machine holds a capture of the listing from June 2026, so the site
+  may be up for other networks or at other times.
+* **What is tested.** The parser, pager and token code were written from, and
+  are tested against, archived snapshots of the real pages (saved as
+  `fixtures/mirsoft_gamemids.html` and `mirsoft_gamemods.html`). Listing with
+  the platform filter, the rebuilt download token and the contents of a real
+  zip have never run end to end against mirsoft.info.
+* **What you see when it is unreachable.** A refresh shows "Reading Mirsoft
+  game MIDIs (page 1)" for the 15 s connect timeout, then stops: the first
+  network failure ends the refresh without asking for the second listing.
+  The library is marked **error** (hover for the reason, `timeout: connect`)
+  with 0 tracks, or **cached** if an earlier refresh succeeded. Nothing is
+  retried until the next start or a manual refresh, and the other libraries
+  are unaffected. `mirsoft_lists_c64_archives_and_expands_one` in
+  `tests/live.rs` is the check to re-run when the site answers.
 
 ## 3. Aminet C64 MIDI Packages
 

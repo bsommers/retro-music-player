@@ -63,8 +63,11 @@ Linux needs `libasound2-dev pkg-config` (see docs/BUILDING.md).
 
 ## Known gaps
 
-- Mirsoft provider is verified against archived snapshots only (live server
-  timed out during development).
+- Mirsoft provider is verified against archived snapshots only. mirsoft.info
+  accepted no connection on port 80 or 443 during development or on the
+  2026-12-26 re-check, so the library shows 0 tracks and an error after the
+  15 s connect timeout. That is the host, not the parser: do not change the
+  parser without a page from the live site (details in docs/SOURCES.md).
 - Tiny Music is a ~746 MB zip-wrapping-RAR bundle; import needs an external
   RAR extractor and has only been tested with a mocked bundle.
 - Windows and Linux builds are verified by CI, not locally.

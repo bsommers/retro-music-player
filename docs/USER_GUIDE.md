@@ -244,9 +244,11 @@ sample-and-hold; *Sinc* is the smoothest.
 **"No sound" bar at the top.** No audio output device could be opened, or it
 was unplugged. Fix the device and press **Retry audio**.
 
-**Mirsoft shows an error or stays "not indexed".** mirsoft.info did not
-answer when this version was developed and the library could only be tested
-against saved copies of its pages. If the site is reachable from your network
+**Mirsoft shows an error and 0 tracks.** mirsoft.info did not accept
+connections when this version was developed (last checked 2026-12-26) and the
+library could only be tested against saved copies of its pages. A refresh
+shows "Reading Mirsoft game MIDIs (page 1)" for about 15 seconds and then
+gives up with a connection timeout. If the site is reachable from your network
 it should index; if not, the other libraries are unaffected. See
 [SOURCES.md](SOURCES.md#2-mirsoft-world-of-game-music-c64128).
 
