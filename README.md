@@ -61,7 +61,7 @@ and Tiny Music is a single download of roughly 750 MB.
 
 ## Download
 
-Packaged builds for macOS (universal `.dmg`), Linux (x86_64 `.tar.gz`) and
+Packaged builds for macOS (universal `.dmg`), Linux (x86_64 `.tar.gz` and `.AppImage`) and
 Windows (x86_64 `.zip`) are on the
 [Releases page](https://github.com/bsommers/retro-music-player/releases/latest).
 The macOS app is not notarized: right-click it and choose **Open** the first
