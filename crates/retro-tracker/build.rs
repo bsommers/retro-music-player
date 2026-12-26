@@ -29,11 +29,8 @@ const CXX_DIRS: &[&str] = &[
     "libopenmpt",
 ];
 
-const C_SOURCES: &[&str] = &[
-    "include/miniz/miniz.c",
-    "include/minimp3/minimp3.c",
-    "include/stb_vorbis/stb_vorbis.c",
-];
+const C_SOURCES: &[&str] =
+    &["include/miniz/miniz.c", "include/minimp3/minimp3.c", "include/stb_vorbis/stb_vorbis.c"];
 
 fn cpp_files(dir: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = fs::read_dir(dir)

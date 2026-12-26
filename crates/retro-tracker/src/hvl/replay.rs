@@ -47,29 +47,26 @@ const STEREOPAN_LEFT: [u32; 5] = [128, 96, 64, 32, 0];
 const STEREOPAN_RIGHT: [u32; 5] = [128, 160, 193, 225, 255];
 
 const VIB_TAB: [i16; 64] = [
-    0, 24, 49, 74, 97, 120, 141, 161, 180, 197, 212, 224, 235, 244, 250, 253, 255, 253, 250, 244,
-    235, 224, 212, 197, 180, 161, 141, 120, 97, 74, 49, 24, 0, -24, -49, -74, -97, -120, -141,
-    -161, -180, -197, -212, -224, -235, -244, -250, -253, -255, -253, -250, -244, -235, -224,
-    -212, -197, -180, -161, -141, -120, -97, -74, -49, -24,
+    0, 24, 49, 74, 97, 120, 141, 161, 180, 197, 212, 224, 235, 244, 250, 253, 255, 253, 250, 244, 235,
+    224, 212, 197, 180, 161, 141, 120, 97, 74, 49, 24, 0, -24, -49, -74, -97, -120, -141, -161, -180,
+    -197, -212, -224, -235, -244, -250, -253, -255, -253, -250, -244, -235, -224, -212, -197, -180,
+    -161, -141, -120, -97, -74, -49, -24,
 ];
 
 const PERIOD_TAB: [u16; 61] = [
-    0x0000, 0x0D60, 0x0CA0, 0x0BE8, 0x0B40, 0x0A98, 0x0A00, 0x0970, 0x08E8, 0x0868, 0x07F0,
-    0x0780, 0x0714, 0x06B0, 0x0650, 0x05F4, 0x05A0, 0x054C, 0x0500, 0x04B8, 0x0474, 0x0434,
-    0x03F8, 0x03C0, 0x038A, 0x0358, 0x0328, 0x02FA, 0x02D0, 0x02A6, 0x0280, 0x025C, 0x023A,
-    0x021A, 0x01FC, 0x01E0, 0x01C5, 0x01AC, 0x0194, 0x017D, 0x0168, 0x0153, 0x0140, 0x012E,
-    0x011D, 0x010D, 0x00FE, 0x00F0, 0x00E2, 0x00D6, 0x00CA, 0x00BE, 0x00B4, 0x00AA, 0x00A0,
-    0x0097, 0x008F, 0x0087, 0x007F, 0x0078, 0x0071,
+    0x0000, 0x0D60, 0x0CA0, 0x0BE8, 0x0B40, 0x0A98, 0x0A00, 0x0970, 0x08E8, 0x0868, 0x07F0, 0x0780,
+    0x0714, 0x06B0, 0x0650, 0x05F4, 0x05A0, 0x054C, 0x0500, 0x04B8, 0x0474, 0x0434, 0x03F8, 0x03C0,
+    0x038A, 0x0358, 0x0328, 0x02FA, 0x02D0, 0x02A6, 0x0280, 0x025C, 0x023A, 0x021A, 0x01FC, 0x01E0,
+    0x01C5, 0x01AC, 0x0194, 0x017D, 0x0168, 0x0153, 0x0140, 0x012E, 0x011D, 0x010D, 0x00FE, 0x00F0,
+    0x00E2, 0x00D6, 0x00CA, 0x00BE, 0x00B4, 0x00AA, 0x00A0, 0x0097, 0x008F, 0x0087, 0x007F, 0x0078,
+    0x0071,
 ];
 
 /// Offsets of the 4/8/16/32/64/128-sample variants inside a waveform group.
 const WAVE_OFFSETS: [usize; 6] = [0x00, 0x04, 0x0c, 0x1c, 0x3c, 0x7c];
 
 fn period(note: i32) -> i32 {
-    usize::try_from(note)
-        .ok()
-        .and_then(|n| PERIOD_TAB.get(n))
-        .map_or(0, |&p| i32::from(p))
+    usize::try_from(note).ok().and_then(|n| PERIOD_TAB.get(n)).map_or(0, |&p| i32::from(p))
 }
 
 // ---------------------------------------------------------------------------
@@ -1138,11 +1135,13 @@ fn process_stepfx_3(song: &Song, voices: &mut [Voice], v: usize, fx: u8, fx_para
         0xe => match param >> 4 {
             // Fineslide up / down
             0x1 => {
-                voice.period_slide_period = voice.period_slide_period.wrapping_sub((param & 0x0f) as i16);
+                voice.period_slide_period =
+                    voice.period_slide_period.wrapping_sub((param & 0x0f) as i16);
                 voice.plant_period = true;
             }
             0x2 => {
-                voice.period_slide_period = voice.period_slide_period.wrapping_add((param & 0x0f) as i16);
+                voice.period_slide_period =
+                    voice.period_slide_period.wrapping_add((param & 0x0f) as i16);
                 voice.plant_period = true;
             }
             // Vibrato control
@@ -1739,18 +1738,17 @@ fn process_frame(song: &Song, st: &mut State, voices: &mut [Voice], v: usize) {
     // Normal period
     let mut p = i32::from(voice.instr_period as i16);
     if !voice.fixed_note {
-        let transpose = if voice.override_transpose != 1000 {
-            voice.override_transpose
-        } else {
-            voice.transpose
-        };
+        let transpose =
+            if voice.override_transpose != 1000 { voice.override_transpose } else { voice.transpose };
         p = i32::from((p + i32::from(transpose) + i32::from(voice.track_period) - 1) as i16);
     }
     p = period(p.clamp(0, 5 * 12));
     if !voice.fixed_note {
         p = i32::from((p + i32::from(voice.period_slide_period)) as i16);
     }
-    p = i32::from((p + i32::from(voice.period_perf_slide_period) + i32::from(voice.vibrato_period)) as i16);
+    p = i32::from(
+        (p + i32::from(voice.period_perf_slide_period) + i32::from(voice.vibrato_period)) as i16,
+    );
     voice.audio_period = p.clamp(0x0071, 0x0d60) as i16;
 
     let volume = (voice.adsr_volume >> 8).wrapping_mul(i32::from(voice.note_max_volume)) >> 6;
@@ -1899,7 +1897,8 @@ fn mix(song: &Song, voices: &mut [Voice], frames: usize, out: &mut Vec<i16>) {
             if voice.sample_pos >= VOICE_LIMIT {
                 voice.sample_pos -= VOICE_LIMIT;
             }
-            let sample = i32::from(voice.voice_buffer[((voice.sample_pos >> 16) as usize).min(VOICE_LEN)]);
+            let sample =
+                i32::from(voice.voice_buffer[((voice.sample_pos >> 16) as usize).min(VOICE_LEN)]);
             let volume = i32::from(voice.voice_volume);
             let j = if voice.ring_mix_active {
                 if voice.ring_sample_pos >= VOICE_LIMIT {
@@ -1929,7 +1928,9 @@ mod tests {
     use super::*;
 
     fn fnv1a(bytes: impl Iterator<Item = u8>) -> u64 {
-        bytes.fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3))
+        bytes.fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3)
+        })
     }
 
     /// The wave table was verified sample-for-sample against the C

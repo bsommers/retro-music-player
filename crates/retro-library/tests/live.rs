@@ -9,9 +9,11 @@ fn library(dir: &std::path::Path) -> Library {
     let mut config = Config::default();
     let music = dir.join("RetroTracks");
     config.settings.local_library_path = music.to_string_lossy().into_owned();
-    config.libraries[4].options.import_path = Some(music.join("Tiny Music").to_string_lossy().into_owned());
+    config.libraries[4].options.import_path =
+        Some(music.join("Tiny Music").to_string_lossy().into_owned());
     config.libraries[5].path = Some(music.to_string_lossy().into_owned());
-    Library::open_with(config, Arc::new(HttpFetcher::new()), dir.join("cache"), dir.join("data")).unwrap()
+    Library::open_with(config, Arc::new(HttpFetcher::new()), dir.join("cache"), dir.join("data"))
+        .unwrap()
 }
 
 fn log(p: Progress) {

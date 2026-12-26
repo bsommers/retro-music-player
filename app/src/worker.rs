@@ -27,19 +27,49 @@ pub struct Ready {
 
 pub enum Event {
     /// Progress of the job identified by `job` (see [`Event::Finished`]).
-    Progress { job: String, progress: Progress },
+    Progress {
+        job: String,
+        progress: Progress,
+    },
     /// The job is over; its result event has already been sent.
-    Finished { job: String },
-    Refreshed { source_id: String, result: Result<RefreshOutcome, String> },
-    RemoteSearched { source_id: String, query: String, result: Result<RefreshOutcome, String> },
-    Imported { source_id: String, result: Result<RefreshOutcome, String> },
-    Expanded { archive: Track, play: Option<u64>, result: Result<Vec<Track>, String> },
+    Finished {
+        job: String,
+    },
+    Refreshed {
+        source_id: String,
+        result: Result<RefreshOutcome, String>,
+    },
+    RemoteSearched {
+        source_id: String,
+        query: String,
+        result: Result<RefreshOutcome, String>,
+    },
+    Imported {
+        source_id: String,
+        result: Result<RefreshOutcome, String>,
+    },
+    Expanded {
+        archive: Track,
+        play: Option<u64>,
+        result: Result<Vec<Track>, String>,
+    },
     /// Outcome of a play request. `ticket` lets the UI drop results that a
     /// newer request has superseded.
-    Playable { ticket: u64, title: String, result: Result<Ready, String> },
-    Saved { track: Track, result: Result<PathBuf, String> },
-    SoundFontFetched { result: Result<PathBuf, String> },
-    SoundFontLoaded { loaded: LoadedSoundFont },
+    Playable {
+        ticket: u64,
+        title: String,
+        result: Result<Ready, String>,
+    },
+    Saved {
+        track: Track,
+        result: Result<PathBuf, String>,
+    },
+    SoundFontFetched {
+        result: Result<PathBuf, String>,
+    },
+    SoundFontLoaded {
+        loaded: LoadedSoundFont,
+    },
 }
 
 type Wake = Arc<dyn Fn() + Send + Sync>;
@@ -153,8 +183,7 @@ impl Worker {
     pub fn import(&self, source_id: &str) {
         let id = source_id.to_string();
         self.spawn(format!("import:{id}"), move |library, job| {
-            let result =
-                library.import_collection(&id, &|p| job.progress(p)).map_err(|e| e.to_string());
+            let result = library.import_collection(&id, &|p| job.progress(p)).map_err(|e| e.to_string());
             job.send(Event::Imported { source_id: id, result });
         });
     }

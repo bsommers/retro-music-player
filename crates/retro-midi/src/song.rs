@@ -108,7 +108,8 @@ impl Song {
                         let t = text(t);
                         // Karaoke files carry one syllable per text event;
                         // keep only the header-like lines.
-                        if !t.is_empty() && notes_text.len() < 64 && (t.len() > 3 || t.starts_with('@')) {
+                        if !t.is_empty() && notes_text.len() < 64 && (t.len() > 3 || t.starts_with('@'))
+                        {
                             notes_text.push(t);
                         }
                     }
@@ -170,7 +171,8 @@ impl Song {
         let duration_secs = last_event_secs + TAIL_SECS;
         let mut message = notes_text.join("\n");
         if !copyright.is_empty() {
-            message = if message.is_empty() { copyright.clone() } else { format!("{copyright}\n{message}") };
+            message =
+                if message.is_empty() { copyright.clone() } else { format!("{copyright}\n{message}") };
         }
         let format = if riff {
             format!("RIFF MIDI (format {format_no})")

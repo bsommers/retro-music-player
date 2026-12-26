@@ -18,9 +18,9 @@ pub struct LocalFolderSource {
 
 impl LocalFolderSource {
     pub fn new(config: &LibrarySource) -> Result<Self> {
-        let path = config.path.as_deref().map(str::trim).filter(|p| !p.is_empty()).ok_or_else(
-            || LibraryError::Unsupported(format!("library '{}' has no folder path", config.id)),
-        )?;
+        let path = config.path.as_deref().map(str::trim).filter(|p| !p.is_empty()).ok_or_else(|| {
+            LibraryError::Unsupported(format!("library '{}' has no folder path", config.id))
+        })?;
         Ok(LocalFolderSource { source_id: config.id.clone(), root: expand_tilde(path) })
     }
 }

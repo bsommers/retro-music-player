@@ -62,8 +62,7 @@ pub fn open_session_with(
     data_dir: &Path,
 ) -> Result<Session, StartupError> {
     let config = Config::load_or_create(config_path).map_err(classify)?;
-    let library =
-        Library::open_with(config.clone(), fetcher, cache_dir, data_dir).map_err(classify)?;
+    let library = Library::open_with(config.clone(), fetcher, cache_dir, data_dir).map_err(classify)?;
     Ok(Session { config_path: config_path.to_path_buf(), config, library: Arc::new(library) })
 }
 

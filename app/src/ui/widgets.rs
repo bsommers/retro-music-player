@@ -66,10 +66,7 @@ pub fn scope(ui: &mut egui::Ui, samples: &[f32], size: egui::Vec2, active: bool)
         .map(|i| {
             let t = i as f32 / (points - 1) as f32;
             let sample = samples[((t * (samples.len() - 1) as f32) as usize).min(samples.len() - 1)];
-            pos2(
-                rect.left() + 4.0 + t * (rect.width() - 8.0),
-                mid - sample.clamp(-1.0, 1.0) * half,
-            )
+            pos2(rect.left() + 4.0 + t * (rect.width() - 8.0), mid - sample.clamp(-1.0, 1.0) * half)
         })
         .collect();
     painter.add(egui::Shape::line(line, Stroke::new(1.5, theme::CYAN)));
@@ -109,8 +106,7 @@ pub fn channel_meters(ui: &mut egui::Ui, levels: &[f32], size: egui::Vec2) {
         painter.rect_filled(slot, 1.0, theme::PANEL);
         if level > 0.0 {
             let height = (inner.height() * level.sqrt()).max(1.0);
-            let bar =
-                Rect::from_min_size(pos2(x, inner.bottom() - height), vec2(width, height));
+            let bar = Rect::from_min_size(pos2(x, inner.bottom() - height), vec2(width, height));
             // Brighter as the channel gets louder.
             let color = theme::ACCENT_DIM.lerp_to_gamma(theme::CYAN, level.sqrt());
             painter.rect_filled(bar, 1.0, color);
@@ -173,11 +169,7 @@ pub enum Icon {
 fn paint_icon(painter: &egui::Painter, icon: Icon, center: egui::Pos2, color: Color32) {
     let triangle = |tip_x: f32, base_x: f32| {
         painter.add(egui::Shape::convex_polygon(
-            vec![
-                pos2(base_x, center.y - 6.0),
-                pos2(tip_x, center.y),
-                pos2(base_x, center.y + 6.0),
-            ],
+            vec![pos2(base_x, center.y - 6.0), pos2(tip_x, center.y), pos2(base_x, center.y + 6.0)],
             color,
             Stroke::NONE,
         ));
@@ -224,11 +216,7 @@ pub fn icon_button(ui: &mut egui::Ui, icon: Icon, tip: &str, enabled: bool) -> b
 
 /// A small rounded tag, used for format names and status badges.
 pub fn badge(ui: &mut egui::Ui, text: &str, color: Color32) -> egui::Response {
-    let galley = ui.painter().layout_no_wrap(
-        text.to_string(),
-        egui::FontId::proportional(11.0),
-        color,
-    );
+    let galley = ui.painter().layout_no_wrap(text.to_string(), egui::FontId::proportional(11.0), color);
     let size = galley.size() + vec2(10.0, 4.0);
     let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
     if ui.is_rect_visible(rect) {

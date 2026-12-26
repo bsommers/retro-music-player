@@ -53,14 +53,8 @@ impl CollectionLinks {
     }
 }
 
-const BUNDLE_HOSTS: &[&str] = &[
-    "dropbox.com",
-    "drive.google.com",
-    "mega.nz",
-    "mediafire.com",
-    "onedrive.live.com",
-    "1drv.ms",
-];
+const BUNDLE_HOSTS: &[&str] =
+    &["dropbox.com", "drive.google.com", "mega.nz", "mediafire.com", "onedrive.live.com", "1drv.ms"];
 
 fn anchor() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
@@ -122,7 +116,8 @@ pub fn parse_collection_page(html: &str, page_url: &str, source_id: &str) -> Col
             } else {
                 text
             };
-            entry.collection = file_name.rsplit_once('.').map_or(file_name.clone(), |(s, _)| s.to_string());
+            entry.collection =
+                file_name.rsplit_once('.').map_or(file_name.clone(), |(s, _)| s.to_string());
             links.archives.push(entry);
         }
     }
@@ -289,7 +284,12 @@ impl Source for CuratedSource {
         let download = dir.join(".bundle.download");
         let label = format!("Downloading {}", self.config.name);
         ctx.report(label.clone());
-        ctx.fetcher.download(&url, &download, max_download_bytes(&self.config), &ctx.download_progress(&label))?;
+        ctx.fetcher.download(
+            &url,
+            &download,
+            max_download_bytes(&self.config),
+            &ctx.download_progress(&label),
+        )?;
         ctx.report("Unpacking");
         let result = unpack_bundle(&download, &dir, ctx);
         let _ = fs::remove_file(&download);
@@ -449,7 +449,8 @@ mod tests {
     const HOME: &str = "http://retrospekt.com.au/";
     const POST: &str = "http://www.retrospekt.com.au/2020/05/tiny-music-a-massive-curated-collection-of-music-in-mod-xm-s3m-other-formats/";
     const BUNDLE: &str = "https://www.dropbox.com/sh/yyxyrkin9uj76ie/AABYa381WWs8KXwsIIYo4_q7a?dl=0";
-    const BUNDLE_DIRECT: &str = "https://www.dropbox.com/sh/yyxyrkin9uj76ie/AABYa381WWs8KXwsIIYo4_q7a?dl=1";
+    const BUNDLE_DIRECT: &str =
+        "https://www.dropbox.com/sh/yyxyrkin9uj76ie/AABYa381WWs8KXwsIIYo4_q7a?dl=1";
 
     fn source_in(dir: &Path) -> CuratedSource {
         let mut config = Config::default();

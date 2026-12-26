@@ -220,11 +220,7 @@ pub fn list_sources(config_path: &Path) -> Result<String, String> {
     let config = Config::load_or_create(config_path).map_err(|e| e.to_string())?;
     let mut text = format!("{}\n", config_path.display());
     for source in &config.libraries {
-        let location = source
-            .base_url
-            .as_deref()
-            .or(source.path.as_deref())
-            .unwrap_or("-");
+        let location = source.base_url.as_deref().or(source.path.as_deref()).unwrap_or("-");
         text.push_str(&format!(
             "{} {:<18} {:<22} {:<40} {}\n",
             if source.enabled { "[x]" } else { "[ ]" },

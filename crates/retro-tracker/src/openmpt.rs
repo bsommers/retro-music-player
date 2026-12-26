@@ -60,7 +60,11 @@ mod ffi {
         pub fn openmpt_module_get_num_orders(module: *mut Module) -> i32;
         pub fn openmpt_module_get_subsong_name(module: *mut Module, index: i32) -> *const c_char;
         pub fn openmpt_module_get_pattern_num_rows(module: *mut Module, pattern: i32) -> i32;
-        pub fn openmpt_module_ctl_set_boolean(module: *mut Module, ctl: *const c_char, value: c_int) -> c_int;
+        pub fn openmpt_module_ctl_set_boolean(
+            module: *mut Module,
+            ctl: *const c_char,
+            value: c_int,
+        ) -> c_int;
     }
 }
 
@@ -116,21 +120,12 @@ impl OpenMptDecoder {
         // SAFETY: on failure libopenmpt hands us an owned message (or null).
         let message = unsafe { take_string(error_message) };
         let Some(module) = NonNull::new(raw) else {
-            let detail = if message.is_empty() {
-                format!("libopenmpt error {error}")
-            } else {
-                message
-            };
+            let detail = if message.is_empty() { format!("libopenmpt error {error}") } else { message };
             return Err(DecodeError(format!("not a playable tracker module: {detail}")));
         };
 
-        let mut decoder = Self {
-            module,
-            sample_rate,
-            info: TrackInfo::default(),
-            subsong: 0,
-            num_orders: 0,
-        };
+        let mut decoder =
+            Self { module, sample_rate, info: TrackInfo::default(), subsong: 0, num_orders: 0 };
         decoder.load_info();
         // Play the first subsong once, rather than libopenmpt's default of
         // chaining every subsong back to back.
@@ -218,11 +213,7 @@ impl Decoder for OpenMptDecoder {
     }
 
     fn seek(&mut self, seconds: f64) {
-        let target = if seconds.is_finite() {
-            seconds.clamp(0.0, self.info.duration_secs)
-        } else {
-            0.0
-        };
+        let target = if seconds.is_finite() { seconds.clamp(0.0, self.info.duration_secs) } else { 0.0 };
         // SAFETY: live module.
         unsafe { ffi::openmpt_module_set_position_seconds(self.m(), target) };
     }
@@ -308,7 +299,11 @@ impl Decoder for OpenMptDecoder {
                 c"render.resampler.emulate_amiga".as_ptr(),
                 emulate_amiga,
             );
-            ffi::openmpt_module_set_render_param(self.m(), ffi::RENDER_INTERPOLATIONFILTER_LENGTH, length);
+            ffi::openmpt_module_set_render_param(
+                self.m(),
+                ffi::RENDER_INTERPOLATIONFILTER_LENGTH,
+                length,
+            );
         }
     }
 }

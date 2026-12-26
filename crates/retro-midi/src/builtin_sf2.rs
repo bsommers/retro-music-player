@@ -544,13 +544,11 @@ fn render_drum(drum: Drum) -> Vec<f64> {
                 hiss * (burst(0.0) + burst(0.011) + burst(0.022)).max(tail) * 1.2
             }
             Drum::Click => {
-                (2.0 * PI * 1800.0 * t).sin() * (-t * 95.0).exp()
-                    + white * 0.3 * (-t * 400.0).exp()
+                (2.0 * PI * 1800.0 * t).sin() * (-t * 95.0).exp() + white * 0.3 * (-t * 400.0).exp()
             }
             Drum::Cowbell => (0.5 * square(t, 540.0) + 0.5 * square(t, 800.0)) * (-t * 13.0).exp(),
             Drum::Ping => {
-                ((2.0 * PI * 2000.0 * t).sin() + 0.4 * (2.0 * PI * 5400.0 * t).sin())
-                    * (-t * 8.0).exp()
+                ((2.0 * PI * 2000.0 * t).sin() + 0.4 * (2.0 * PI * 5400.0 * t).sin()) * (-t * 8.0).exp()
             }
         };
         out.push(s);
@@ -777,11 +775,8 @@ fn melodic_zones(inst: &mut ZoneTable, patch: &Patch, samples: &WaveSamples) {
             // Pick the table by *sounding* pitch so transposed layers stay
             // band-limited too.
             let lo = if i == 0 { 0 } else { (root as i32 - 6 - semis).clamp(0, 127) };
-            let hi = if i == ROOT_KEYS.len() - 1 {
-                127
-            } else {
-                (root as i32 + 5 - semis).clamp(-1, 127)
-            };
+            let hi =
+                if i == ROOT_KEYS.len() - 1 { 127 } else { (root as i32 + 5 - semis).clamp(-1, 127) };
             if hi < lo {
                 continue;
             }
@@ -950,10 +945,7 @@ pub fn builtin_soundfont_bytes() -> Vec<u8> {
             chunk(b"INAM", &zstr("Retro Chip GM")),
             chunk(b"IENG", &zstr("Retro Music Player")),
             chunk(b"ICOP", &zstr("Generated in code; Apache-2.0")),
-            chunk(
-                b"ICMT",
-                &zstr("Built-in chip-style General MIDI set synthesised at startup."),
-            ),
+            chunk(b"ICMT", &zstr("Built-in chip-style General MIDI set synthesised at startup.")),
             chunk(b"ISFT", &zstr("retro-midi")),
         ],
     );

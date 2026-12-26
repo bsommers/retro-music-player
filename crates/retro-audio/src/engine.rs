@@ -32,10 +32,9 @@ impl fmt::Display for EngineError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoDevice(why) => write!(f, "audio output unavailable: {why}"),
-            Self::SampleRateMismatch { engine, decoder } => write!(
-                f,
-                "decoder renders at {decoder} Hz but the audio engine runs at {engine} Hz"
-            ),
+            Self::SampleRateMismatch { engine, decoder } => {
+                write!(f, "decoder renders at {decoder} Hz but the audio engine runs at {engine} Hz")
+            }
         }
     }
 }
@@ -99,10 +98,9 @@ impl Engine {
         let (cmd_tx, cmd_rx) = mpsc::channel();
         let (garbage_tx, garbage_rx) = mpsc::channel();
         let mixer_shared = shared.clone();
-        let out = output::open(shared.clone(), move |rate| {
-            Mixer::new(rate, cmd_rx, garbage_tx, mixer_shared)
-        })
-        .map_err(EngineError::NoDevice)?;
+        let out =
+            output::open(shared.clone(), move |rate| Mixer::new(rate, cmd_rx, garbage_tx, mixer_shared))
+                .map_err(EngineError::NoDevice)?;
         Ok(Self::assemble(
             cmd_tx,
             garbage_rx,

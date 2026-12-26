@@ -65,13 +65,10 @@ fn build(
     make_mixer: impl FnOnce(u32) -> Mixer,
 ) -> Result<(cpal::Stream, u32, String), String> {
     let host = cpal::default_host();
-    let device = host
-        .default_output_device()
-        .ok_or_else(|| "no audio output device found".to_string())?;
-    let name = device
-        .description()
-        .map(|d| d.name().to_string())
-        .unwrap_or_else(|_| "default output".into());
+    let device =
+        host.default_output_device().ok_or_else(|| "no audio output device found".to_string())?;
+    let name =
+        device.description().map(|d| d.name().to_string()).unwrap_or_else(|_| "default output".into());
     let supported = device
         .default_output_config()
         .map_err(|e| format!("could not query output format of \"{name}\": {e}"))?;

@@ -99,7 +99,10 @@ fn the_six_default_sources_are_listed() {
     let env = Env::new();
     let sources = env.library.sources().unwrap();
     let ids: Vec<&str> = sources.iter().map(|s| s.source.id.as_str()).collect();
-    assert_eq!(ids, ["vgmusic-c64", "mirsoft-c64", "aminet-c64-midi", "modarchive", "tiny-music", "local"]);
+    assert_eq!(
+        ids,
+        ["vgmusic-c64", "mirsoft-c64", "aminet-c64-midi", "modarchive", "tiny-music", "local"]
+    );
     assert!(sources.iter().all(|s| s.state.track_count == 0 && s.state.fetched_at.is_none()));
     assert!(env.music().is_dir(), "local library folder is auto-created");
     assert!(env.library.has_remote_search("modarchive"));
@@ -181,7 +184,10 @@ fn search_spans_sources_and_honours_filters_and_disabled_sources() {
 
     let c64 = env.library.search("C64", FormatFilter::Tracker).unwrap();
     assert_eq!(c64.len(), 7, "six Mod Archive hits plus the local file");
-    assert_eq!(env.library.search_in(Some("modarchive"), "comic bakery", FormatFilter::All).unwrap().len(), 1);
+    assert_eq!(
+        env.library.search_in(Some("modarchive"), "comic bakery", FormatFilter::All).unwrap().len(),
+        1
+    );
     assert!(env.library.search("no such tune anywhere", FormatFilter::All).unwrap().is_empty());
 
     // Disabling a source hides it from global search; removing it drops its cache.
@@ -270,7 +276,11 @@ fn mirsoft_albums_expand_into_tracks_and_stay_expanded() {
 
     // The download token is rebuilt with the current time, so answer any
     // token for this entry by registering the URL the library will ask for.
-    let zip = zip_of(&[("11th/intro.mid", b"MThd intro"), ("11th/readme.txt", b"hi"), ("11th/end.mid", b"MThd end")]);
+    let zip = zip_of(&[
+        ("11th/intro.mid", b"MThd intro"),
+        ("11th/readme.txt", b"hi"),
+        ("11th/end.mid", b"MThd end"),
+    ]);
     let expected_prefix = "https://mirsoft.info/wogm_download.php?data=";
     for skew in 0..5 {
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();

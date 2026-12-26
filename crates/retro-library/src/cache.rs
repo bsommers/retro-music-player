@@ -279,9 +279,7 @@ impl MetadataCache {
             args.push(like_pattern(term));
             sql.push_str(&format!(" AND search_text LIKE ?{} ESCAPE '\\'", args.len()));
         }
-        sql.push_str(
-            " ORDER BY collection COLLATE NOCASE, title COLLATE NOCASE, source_id, id LIMIT ",
-        );
+        sql.push_str(" ORDER BY collection COLLATE NOCASE, title COLLATE NOCASE, source_id, id LIMIT ");
         sql.push_str(&(limit.min(i64::MAX as usize) as i64).to_string());
 
         let conn = self.lock();

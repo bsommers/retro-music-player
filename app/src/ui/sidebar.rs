@@ -41,7 +41,12 @@ impl Main {
 
         // Buttons pinned to the bottom; the list scrolls above them.
         egui::Panel::bottom("sidebar_actions")
-            .frame(egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 0, top: 8, bottom: 0 }))
+            .frame(egui::Frame::new().inner_margin(egui::Margin {
+                left: 0,
+                right: 0,
+                top: 8,
+                bottom: 0,
+            }))
             .show_separator_line(false)
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -113,13 +118,9 @@ impl Main {
                         let color = if state.track_count > 0 { theme::WARN } else { theme::ERROR };
                         widgets::badge(ui, text, color).on_hover_text(error);
                     } else if let Some(at) = state.fetched_at {
-                        ui.label(
-                            RichText::new(widgets::ago(at)).size(11.0).color(theme::TEXT_DIM),
-                        );
+                        ui.label(RichText::new(widgets::ago(at)).size(11.0).color(theme::TEXT_DIM));
                     } else if source.is_heavy() {
-                        ui.label(
-                            RichText::new("not imported").size(11.0).color(theme::TEXT_DIM),
-                        );
+                        ui.label(RichText::new("not imported").size(11.0).color(theme::TEXT_DIM));
                     } else {
                         ui.label(RichText::new("not indexed").size(11.0).color(theme::TEXT_DIM));
                     }

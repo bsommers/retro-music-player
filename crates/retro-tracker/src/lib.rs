@@ -24,9 +24,9 @@ use retro_audio::{DecodeError, Decoder};
 /// are the formats the player advertises; the rest are common module
 /// formats libopenmpt handles just as well.
 pub const EXTENSIONS: &[&str] = &[
-    "mod", "xm", "it", "s3m", "ahx", "hvl", "mptm", "stm", "mtm", "med", "okt", "669", "far",
-    "ult", "dbm", "digi", "dmf", "dsm", "amf", "gdm", "imf", "j2b", "mdl", "mo3", "psm", "ptm",
-    "sfx", "stk", "umx", "wow", "nst", "m15",
+    "mod", "xm", "it", "s3m", "ahx", "hvl", "mptm", "stm", "mtm", "med", "okt", "669", "far", "ult",
+    "dbm", "digi", "dmf", "dsm", "amf", "gdm", "imf", "j2b", "mdl", "mo3", "psm", "ptm", "sfx", "stk",
+    "umx", "wow", "nst", "m15",
 ];
 
 /// Whether `ext` (with or without a leading dot, any case) is a tracker
@@ -58,9 +58,7 @@ pub fn open(bytes: &[u8], filename: &str, sample_rate: u32) -> Result<Box<dyn De
             .map(|d| Box::new(d) as Box<dyn Decoder>)
             .map_err(with_name);
     }
-    OpenMptDecoder::open(bytes, sample_rate)
-        .map(|d| Box::new(d) as Box<dyn Decoder>)
-        .map_err(with_name)
+    OpenMptDecoder::open(bytes, sample_rate).map(|d| Box::new(d) as Box<dyn Decoder>).map_err(with_name)
 }
 
 #[cfg(test)]

@@ -39,18 +39,16 @@ fn main() -> ExitCode {
             println!("{APP_NAME} {VERSION}");
             ExitCode::SUCCESS
         }
-        Command::ListSources { config } => {
-            match cli::list_sources(&startup::config_path(config)) {
-                Ok(text) => {
-                    print!("{text}");
-                    ExitCode::SUCCESS
-                }
-                Err(message) => {
-                    eprintln!("error: {message}");
-                    ExitCode::FAILURE
-                }
+        Command::ListSources { config } => match cli::list_sources(&startup::config_path(config)) {
+            Ok(text) => {
+                print!("{text}");
+                ExitCode::SUCCESS
             }
-        }
+            Err(message) => {
+                eprintln!("error: {message}");
+                ExitCode::FAILURE
+            }
+        },
         Command::Render(args) => match cli::render(&args) {
             Ok(report) => {
                 println!("{report}");

@@ -8,20 +8,41 @@ pub type Result<T> = std::result::Result<T, LibraryError>;
 #[derive(Debug)]
 pub enum LibraryError {
     /// Filesystem failure, with the path that was being touched.
-    Io { path: PathBuf, source: std::io::Error },
+    Io {
+        path: PathBuf,
+        source: std::io::Error,
+    },
     /// The config file exists but is not valid JSON for this schema.
-    ConfigParse { path: PathBuf, message: String },
+    ConfigParse {
+        path: PathBuf,
+        message: String,
+    },
     /// The config parsed but failed validation.
     ConfigInvalid(Vec<ConfigError>),
     /// Network-level failure (DNS, connect, timeout, TLS).
-    Network { url: String, message: String },
+    Network {
+        url: String,
+        message: String,
+    },
     /// The server answered with a non-success status.
-    Http { url: String, status: u16 },
+    Http {
+        url: String,
+        status: u16,
+    },
     /// A response or archive member exceeded its size cap.
-    TooLarge { what: String, limit: u64 },
+    TooLarge {
+        what: String,
+        limit: u64,
+    },
     /// A page was fetched but did not look like what the parser expects.
-    Parse { source_id: String, message: String },
-    Archive { archive: String, message: String },
+    Parse {
+        source_id: String,
+        message: String,
+    },
+    Archive {
+        archive: String,
+        message: String,
+    },
     Database(String),
     UnknownSource(String),
     /// The source is configured in a way that cannot work, or was asked to
@@ -29,7 +50,10 @@ pub enum LibraryError {
     Unsupported(String),
     /// A curated collection is only published as a bundle that has to be
     /// imported first. `message` explains where to get it and where to put it.
-    CollectionNotImported { source_id: String, message: String },
+    CollectionNotImported {
+        source_id: String,
+        message: String,
+    },
 }
 
 impl fmt::Display for LibraryError {

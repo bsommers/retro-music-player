@@ -59,7 +59,12 @@ fn stream_one_track_from_each_live_source() {
             .find(|t| !t.is_archive)
             .unwrap_or_else(|| panic!("{source_id}: no playable track indexed"))
             .clone();
-        println!("{source_id}: {} tracks, streaming \"{}\" ({})", outcome.tracks.len(), track.title, track.file_name);
+        println!(
+            "{source_id}: {} tracks, streaming \"{}\" ({})",
+            outcome.tracks.len(),
+            track.title,
+            track.file_name
+        );
 
         worker.play(ticket, track, builtin_soundfont(), engine.sample_rate());
         let ready = loop {

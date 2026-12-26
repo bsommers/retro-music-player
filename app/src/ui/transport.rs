@@ -43,13 +43,17 @@ impl Main {
                     }
                     (None, _) => match &self.loading {
                         Some(title) => (title.clone(), "Opening\u{2026}".to_string()),
-                        None => ("Nothing playing".to_string(), "Pick a track from the list".to_string()),
+                        None => {
+                            ("Nothing playing".to_string(), "Pick a track from the list".to_string())
+                        }
                     },
                 };
                 ui.add(
-                    egui::Label::new(RichText::new(title).size(17.0).strong().color(
-                        if loaded { egui::Color32::WHITE } else { theme::TEXT_DIM },
-                    ))
+                    egui::Label::new(RichText::new(title).size(17.0).strong().color(if loaded {
+                        egui::Color32::WHITE
+                    } else {
+                        theme::TEXT_DIM
+                    }))
                     .truncate(),
                 );
                 ui.add(
@@ -59,16 +63,22 @@ impl Main {
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 widgets::scope(ui, &self.status.scope, egui::vec2(200.0, 40.0), playing);
-                widgets::channel_meters(ui, &position.channel_levels, egui::vec2(112.0, 40.0), );
+                widgets::channel_meters(ui, &position.channel_levels, egui::vec2(112.0, 40.0));
             });
         });
 
         // ---- transport + seek ------------------------------------------
         ui.horizontal(|ui| {
-            if widgets::icon_button(ui, Icon::Previous, "Previous / restart", loaded || self.playlist.has_prev()) {
+            if widgets::icon_button(
+                ui,
+                Icon::Previous,
+                "Previous / restart",
+                loaded || self.playlist.has_prev(),
+            ) {
                 self.previous_track();
             }
-            let (icon, tip) = if playing { (Icon::Pause, "Pause (Space)") } else { (Icon::Play, "Play (Space)") };
+            let (icon, tip) =
+                if playing { (Icon::Pause, "Pause (Space)") } else { (Icon::Play, "Play (Space)") };
             if widgets::icon_button(ui, icon, tip, true) {
                 self.toggle_play();
             }
@@ -119,7 +129,11 @@ impl Main {
                 ui.spacing_mut().slider_width = 110.0;
                 let mut percent = self.volume * 100.0;
                 let volume = ui
-                    .add(egui::Slider::new(&mut percent, 0.0..=100.0).show_value(false).trailing_fill(true))
+                    .add(
+                        egui::Slider::new(&mut percent, 0.0..=100.0)
+                            .show_value(false)
+                            .trailing_fill(true),
+                    )
                     .on_hover_text(format!("Volume {percent:.0}%"));
                 if volume.changed() {
                     self.volume = (percent / 100.0).clamp(0.0, 1.0);
@@ -160,16 +174,16 @@ impl Main {
                 parts.push(format!("Channels {}/{}", position.active_channels, info.channels));
             }
             let indicator = if parts.is_empty() {
-                "Order --/--  \u{00b7}  Pattern --  \u{00b7}  Row --/--  \u{00b7}  Channels -/-".to_string()
+                "Order --/--  \u{00b7}  Pattern --  \u{00b7}  Row --/--  \u{00b7}  Channels -/-"
+                    .to_string()
             } else {
                 parts.join("  \u{00b7}  ")
             };
-            ui.label(
-                RichText::new(indicator)
-                    .monospace()
-                    .size(12.0)
-                    .color(if loaded { theme::CYAN } else { theme::TEXT_DIM }),
-            );
+            ui.label(RichText::new(indicator).monospace().size(12.0).color(if loaded {
+                theme::CYAN
+            } else {
+                theme::TEXT_DIM
+            }));
 
             if let Some(info) = info.as_ref().filter(|i| i.subsongs.len() > 1) {
                 let current = position.subsong.min(info.subsongs.len() - 1);

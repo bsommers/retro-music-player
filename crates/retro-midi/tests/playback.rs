@@ -78,8 +78,7 @@ fn smf(format: u16, division: u16, tracks: Vec<Track>) -> Vec<u8> {
 /// lasts 3.0 s plus the 1.5 s tail.
 fn test_song() -> Vec<u8> {
     let q = TPQ as u32;
-    let conductor =
-        Track::default().meta(0, 0x03, b"Test Tune").tempo(0, 120).tempo(2 * q, 60);
+    let conductor = Track::default().meta(0, 0x03, b"Test Tune").tempo(0, 120).tempo(2 * q, 60);
     let lead = Track::default()
         .meta(0, 0x03, b"Lead")
         .ev(0, &[0xC0, 80])

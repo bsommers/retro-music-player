@@ -177,9 +177,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let cache = FileCache::new(dir.path().join("files"), 1 << 20).unwrap();
         let mock = MockFetcher::new().with("http://x/a.mod", vec![1u8; 100]);
-        let p1 = cache.fetch(&mock, "http://x/a.mod", "http://x/a.mod", "a.mod", 1000, &|_, _| {}).unwrap();
+        let p1 =
+            cache.fetch(&mock, "http://x/a.mod", "http://x/a.mod", "a.mod", 1000, &|_, _| {}).unwrap();
         mock.set_offline(true);
-        let p2 = cache.fetch(&mock, "http://x/a.mod", "http://x/a.mod", "a.mod", 1000, &|_, _| {}).unwrap();
+        let p2 =
+            cache.fetch(&mock, "http://x/a.mod", "http://x/a.mod", "a.mod", 1000, &|_, _| {}).unwrap();
         assert_eq!(p1, p2);
         assert_eq!(mock.requests().len(), 1);
         assert!(p1.file_name().unwrap().to_string_lossy().ends_with("-a.mod"));

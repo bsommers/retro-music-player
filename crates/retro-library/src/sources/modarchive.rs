@@ -102,8 +102,10 @@ fn regexes() -> &'static (Regex, Regex, Regex, Regex, Regex, Regex) {
     RE.get_or_init(|| {
         (
             Regex::new(r"(?i)<tr\b").unwrap(),
-            Regex::new(r#"(?i)href\s*=\s*["']([^"'#]*downloads\.php\?moduleid=(\d+)[^"'#]*)(?:#([^"']*))?["']"#)
-                .unwrap(),
+            Regex::new(
+                r#"(?i)href\s*=\s*["']([^"'#]*downloads\.php\?moduleid=(\d+)[^"'#]*)(?:#([^"']*))?["']"#,
+            )
+            .unwrap(),
             Regex::new(r#"(?is)<span\s+class\s*=\s*["']format-icon["']\s*>(.*?)</span>"#).unwrap(),
             Regex::new(r#"(?is)view_by_moduleid[^>]*>(.*?)</a>"#).unwrap(),
             Regex::new(r#"(?is)<span\s+class\s*=\s*["']module-listing["']\s*>(.*?)</span>"#).unwrap(),
@@ -195,7 +197,10 @@ mod tests {
         );
         assert!(!first.is_archive);
         let xm = &tracks[1];
-        assert_eq!((xm.id.as_str(), xm.file_name.as_str(), xm.format), ("150777", "c64_-_comic_bakery.xm", TrackFormat::Xm));
+        assert_eq!(
+            (xm.id.as_str(), xm.file_name.as_str(), xm.format),
+            ("150777", "c64_-_comic_bakery.xm", TrackFormat::Xm)
+        );
         assert_eq!(tracks[2].title, "C64 - loop song");
         assert_eq!(parse_modarchive_page_count(&html), 3);
     }
@@ -247,7 +252,8 @@ mod tests {
         assert!(harness.run(&mock, |ctx| source.search(ctx, "last ninja & co")).unwrap().is_empty());
 
         // Page 2 failing keeps page 1; page 1 failing is an error.
-        let flaky = MockFetcher::new().with(&source.search_url("c64", 1), fixture("modarchive_search.html"));
+        let flaky =
+            MockFetcher::new().with(&source.search_url("c64", 1), fixture("modarchive_search.html"));
         assert_eq!(harness.run(&flaky, |ctx| source.browse(ctx)).unwrap().len(), 6);
         let dead = MockFetcher::new();
         dead.set_offline(true);

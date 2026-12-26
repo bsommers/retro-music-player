@@ -85,7 +85,11 @@ const SCREENSHOT_DELAY: Duration = Duration::from_secs(6);
 enum Phase {
     /// Start-up failed. For a broken config the user chooses between
     /// fixing it by hand (Retry) and resetting it with a backup.
-    Failed { error: String, broken_config: bool, pending_play: Option<PathBuf> },
+    Failed {
+        error: String,
+        broken_config: bool,
+        pending_play: Option<PathBuf>,
+    },
     Ready(Box<Main>),
 }
 
@@ -130,8 +134,8 @@ impl RetroApp {
         if !shot.requested && shot.started.elapsed() >= SCREENSHOT_DELAY {
             shot.requested = true;
             let (path, done, wake) = (shot.path.clone(), shot.done.clone(), ctx.clone());
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(
-                egui::ScreenshotCallback::new(move |image| {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::ScreenshotCallback::new(
+                move |image| {
                     let [width, height] = image.resolution();
                     let rgba: Vec<u8> =
                         image.pixels().iter().flat_map(|p| p.to_srgba_unmultiplied()).collect();
@@ -141,8 +145,8 @@ impl RetroApp {
                     }
                     done.store(true, Ordering::Relaxed);
                     wake.request_repaint();
-                }),
-            ));
+                },
+            )));
         }
         ctx.request_repaint_after(Duration::from_millis(100));
     }
@@ -190,12 +194,9 @@ impl RetroApp {
                 ui.add_space(8.0);
                 ui.label(egui::RichText::new(self.config_path.display().to_string()).monospace());
                 ui.add_space(8.0);
-                egui::Frame::new().fill(theme::INSET).inner_margin(12).corner_radius(4).show(
-                    ui,
-                    |ui| {
-                        ui.colored_label(theme::ERROR, error.as_str());
-                    },
-                );
+                egui::Frame::new().fill(theme::INSET).inner_margin(12).corner_radius(4).show(ui, |ui| {
+                    ui.colored_label(theme::ERROR, error.as_str());
+                });
                 ui.add_space(12.0);
                 if *broken_config {
                     ui.label(
@@ -432,8 +433,7 @@ impl Main {
     }
 
     fn reload_rows(&mut self) {
-        let result =
-            self.library.search_in(self.selected_source.as_deref(), &self.query, self.filter);
+        let result = self.library.search_in(self.selected_source.as_deref(), &self.query, self.filter);
         match result {
             Ok(rows) => {
                 self.rows_truncated = rows.len() >= retro_library::library::MAX_SEARCH_RESULTS;
@@ -520,12 +520,7 @@ impl Main {
         if track.is_archive {
             self.worker.expand(track, Some(self.ticket));
         } else {
-            self.worker.play(
-                self.ticket,
-                track,
-                self.soundfont.font.clone(),
-                self.engine.sample_rate(),
-            );
+            self.worker.play(self.ticket, track, self.soundfont.font.clone(), self.engine.sample_rate());
         }
     }
 
@@ -602,8 +597,7 @@ impl Main {
                     self.engine.play();
                 } else if self.playlist.current().is_some() {
                     self.start_current(false);
-                } else if let Some(row) = self.selected_row.or((!self.rows.is_empty()).then_some(0))
-                {
+                } else if let Some(row) = self.selected_row.or((!self.rows.is_empty()).then_some(0)) {
                     self.play_row(row);
                 }
             }
@@ -649,10 +643,7 @@ impl Main {
                 self.audio_problem = None;
                 self.apply_engine_settings();
                 self.now_playing = None;
-                self.notice = Some(Notice::good(format!(
-                    "Audio output: {}",
-                    self.engine.device_name()
-                )));
+                self.notice = Some(Notice::good(format!("Audio output: {}", self.engine.device_name())));
                 // The old engine took its decoder with it; reopen the track.
                 if self.playlist.current().is_some() {
                     self.start_current(false);
@@ -678,10 +669,8 @@ impl Main {
         if self.prefs_dirty.take().is_none() {
             return;
         }
-        let saved = self
-            .config
-            .save(&self.config_path)
-            .and_then(|()| self.library.reload(self.config.clone()));
+        let saved =
+            self.config.save(&self.config_path).and_then(|()| self.library.reload(self.config.clone()));
         if let Err(e) = saved {
             self.notice = Some(Notice::error(format!("Could not save preferences: {e}")));
         }
@@ -773,13 +762,12 @@ impl Main {
             Event::RemoteSearched { source_id, query, result } => {
                 let name = self.source_name(&source_id).to_string();
                 self.notice = Some(match result {
-                    Ok(outcome) if outcome.stale => Notice::warn(format!(
-                        "{name}: offline, showing cached matches for \"{query}\""
-                    )),
-                    Ok(outcome) => Notice::info(format!(
-                        "{name}: {} results for \"{query}\"",
-                        outcome.tracks.len()
-                    )),
+                    Ok(outcome) if outcome.stale => {
+                        Notice::warn(format!("{name}: offline, showing cached matches for \"{query}\""))
+                    }
+                    Ok(outcome) => {
+                        Notice::info(format!("{name}: {} results for \"{query}\"", outcome.tracks.len()))
+                    }
                     Err(e) => Notice::error(format!("{name}: {e}")),
                 });
                 self.reload_sources();
@@ -820,8 +808,7 @@ impl Main {
                         if current {
                             self.loading = None;
                         }
-                        self.notice =
-                            Some(Notice::error(format!("Cannot open {}: {e}", archive.title)));
+                        self.notice = Some(Notice::error(format!("Cannot open {}: {e}", archive.title)));
                     }
                 }
             }
@@ -862,9 +849,7 @@ impl Main {
                         Some(Notice::good(format!("SoundFont downloaded to {}", path.display())));
                     self.reload_soundfont();
                 }
-                Err(e) => {
-                    self.notice = Some(Notice::error(format!("SoundFont download failed: {e}")))
-                }
+                Err(e) => self.notice = Some(Notice::error(format!("SoundFont download failed: {e}"))),
             },
             Event::SoundFontLoaded { loaded } => {
                 if let Some(warning) = &loaded.warning {
@@ -948,7 +933,10 @@ impl Main {
             self.open_file_dialog();
         }
         // Plain keys belong to whichever text field has focus.
-        if self.settings.is_some() || self.confirm_import.is_some() || ui.ctx().egui_wants_keyboard_input() {
+        if self.settings.is_some()
+            || self.confirm_import.is_some()
+            || ui.ctx().egui_wants_keyboard_input()
+        {
             return;
         }
         let (space, left, right) = ui.input_mut(|i| {
@@ -1025,11 +1013,7 @@ impl Main {
                 ui.separator();
             }
             // The most informative running job wins the progress slot.
-            let job = self
-                .jobs
-                .values()
-                .max_by_key(|p| (p.total.is_some(), p.done))
-                .cloned();
+            let job = self.jobs.values().max_by_key(|p| (p.total.is_some(), p.done)).cloned();
             if let Some(progress) = job {
                 widgets::spinner(ui, 14.0);
                 let extra = if self.jobs.len() > 1 {
@@ -1040,9 +1024,7 @@ impl Main {
                 match progress.fraction() {
                     Some(fraction) => {
                         ui.add(
-                            egui::ProgressBar::new(fraction)
-                                .desired_width(140.0)
-                                .desired_height(10.0),
+                            egui::ProgressBar::new(fraction).desired_width(140.0).desired_height(10.0),
                         );
                         ui.label(format!(
                             "{}  {} / {}{extra}",
@@ -1065,12 +1047,13 @@ impl Main {
                     NoticeKind::Warn => theme::WARN,
                     NoticeKind::Error => theme::ERROR,
                 };
-                ui.add(
-                    egui::Label::new(egui::RichText::new(&notice.text).color(color)).truncate(),
-                )
-                .on_hover_text(&notice.text);
+                ui.add(egui::Label::new(egui::RichText::new(&notice.text).color(color)).truncate())
+                    .on_hover_text(&notice.text);
             } else {
-                ui.colored_label(theme::TEXT_DIM, "Double-click a track to play. Drop files here to open them.");
+                ui.colored_label(
+                    theme::TEXT_DIM,
+                    "Double-click a track to play. Drop files here to open them.",
+                );
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let device = if self.engine.is_null() {
@@ -1089,10 +1072,9 @@ impl Main {
             return;
         }
         let rect = ui.ctx().content_rect();
-        let painter = ui.ctx().layer_painter(egui::LayerId::new(
-            egui::Order::Foreground,
-            egui::Id::unique("drop_hint"),
-        ));
+        let painter = ui
+            .ctx()
+            .layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("drop_hint")));
         painter.rect_filled(rect, 0.0, egui::Color32::from_black_alpha(170));
         painter.text(
             rect.center(),
@@ -1113,38 +1095,39 @@ impl Main {
         };
         let mut start = false;
         let mut close = false;
-        let response = egui::Modal::new(egui::Id::unique("confirm_import"))
-            .frame(modal_frame(ui))
-            .show(ui.ctx(), |ui| {
-            ui.set_width(460.0);
-            ui.heading(format!("Import {}", source.name));
-            ui.add_space(4.0);
-            let size = source.options.max_download_mb.unwrap_or(1024);
-            let target = source
-                .options
-                .import_path
-                .clone()
-                .unwrap_or_else(|| self.config.settings.local_library_path.clone());
-            ui.label(format!(
-                "This collection is published as one large bundle rather than individual \
+        let response = egui::Modal::new(egui::Id::unique("confirm_import")).frame(modal_frame(ui)).show(
+            ui.ctx(),
+            |ui| {
+                ui.set_width(460.0);
+                ui.heading(format!("Import {}", source.name));
+                ui.add_space(4.0);
+                let size = source.options.max_download_mb.unwrap_or(1024);
+                let target = source
+                    .options
+                    .import_path
+                    .clone()
+                    .unwrap_or_else(|| self.config.settings.local_library_path.clone());
+                ui.label(format!(
+                    "This collection is published as one large bundle rather than individual \
                  files. Importing downloads it (up to {size} MB) and unpacks it into:"
-            ));
-            ui.label(egui::RichText::new(target).monospace());
-            ui.label(
-                "It can take a while and needs free disk space for the download and the \
+                ));
+                ui.label(egui::RichText::new(target).monospace());
+                ui.label(
+                    "It can take a while and needs free disk space for the download and the \
                  unpacked tracks. If the bundle contains a RAR archive, an unpacker such as \
                  bsdtar, unrar, 7z or unar must be installed.",
-            );
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.button("Download and import").clicked() {
-                    start = true;
-                }
-                if ui.button("Cancel").clicked() {
-                    close = true;
-                }
-            });
-        });
+                );
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button("Download and import").clicked() {
+                        start = true;
+                    }
+                    if ui.button("Cancel").clicked() {
+                        close = true;
+                    }
+                });
+            },
+        );
         if start {
             if self.busy_sources.insert(id.clone()) {
                 self.worker.import(&id);

@@ -30,12 +30,7 @@ impl MidiDirectorySource {
 
     fn page_urls(&self) -> Vec<String> {
         let base = format!("{}/", self.config.base());
-        self.config
-            .options
-            .start_paths
-            .iter()
-            .filter_map(|path| join_url(&base, path))
-            .collect()
+        self.config.options.start_paths.iter().filter_map(|path| join_url(&base, path)).collect()
     }
 }
 

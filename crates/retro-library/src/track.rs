@@ -19,9 +19,9 @@ pub enum TrackFormat {
 /// Lesser-used module formats that are still worth listing. They are
 /// reported as [`TrackFormat::Other`].
 const OTHER_TRACKER_EXTENSIONS: &[&str] = &[
-    "mptm", "med", "mmd0", "mmd1", "mmd2", "mmd3", "mtm", "669", "stm", "okt", "ult", "far",
-    "amf", "dbm", "dmf", "mdl", "ptm", "psm", "umx", "digi", "gdm", "imf", "j2b", "sfx", "wow",
-    "dsm", "ams", "mt2", "plm", "stk", "nst", "m15", "symmod",
+    "mptm", "med", "mmd0", "mmd1", "mmd2", "mmd3", "mtm", "669", "stm", "okt", "ult", "far", "amf",
+    "dbm", "dmf", "mdl", "ptm", "psm", "umx", "digi", "gdm", "imf", "j2b", "sfx", "wow", "dsm", "ams",
+    "mt2", "plm", "stk", "nst", "m15", "symmod",
 ];
 
 impl TrackFormat {
@@ -199,10 +199,8 @@ impl Track {
         let file_name = path.file_name()?.to_string_lossy().into_owned();
         let format = TrackFormat::from_file_name(&file_name)?;
         let relative = path.strip_prefix(root).unwrap_or(path);
-        let collection = relative
-            .parent()
-            .map(|p| p.to_string_lossy().replace('\\', "/"))
-            .unwrap_or_default();
+        let collection =
+            relative.parent().map(|p| p.to_string_lossy().replace('\\', "/")).unwrap_or_default();
         let title = match file_name.rsplit_once('.') {
             Some((stem, ext)) if TrackFormat::from_extension(ext).is_some() => stem.to_string(),
             _ => file_name.clone(),
@@ -229,7 +227,6 @@ impl Track {
 
     /// Lower-cased haystack used by the cache for substring search.
     pub(crate) fn search_text(&self) -> String {
-        format!("{} {} {} {}", self.title, self.collection, self.author, self.file_name)
-            .to_lowercase()
+        format!("{} {} {} {}", self.title, self.collection, self.author, self.file_name).to_lowercase()
     }
 }

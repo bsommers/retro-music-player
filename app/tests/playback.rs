@@ -164,7 +164,12 @@ fn failures_come_back_as_events() {
     let worker = Worker::new(session.library.clone(), || {});
 
     let url = "https://vgmusic.com/music/computer/commodore/commodore/gone.mid";
-    worker.play(7, Track::remote("vgmusic-c64", "gone.mid", "Gone", "gone.mid", url), builtin_soundfont(), RATE);
+    worker.play(
+        7,
+        Track::remote("vgmusic-c64", "gone.mid", "Gone", "gone.mid", url),
+        builtin_soundfont(),
+        RATE,
+    );
     let error = playable(&worker, 7).err().expect("offline fetch must fail");
     assert!(!error.is_empty());
 

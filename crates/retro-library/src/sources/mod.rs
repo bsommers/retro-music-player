@@ -156,11 +156,9 @@ pub fn member_tracks(archive: &Track, archive_path: &Path) -> Result<Vec<Track>>
     } else {
         crate::text::url_file_name(&archive.download_url)
     };
-    let kind = ArchiveKind::detect(archive_path, &name_hint).ok_or_else(|| {
-        LibraryError::Archive {
-            archive: archive.file_name.clone(),
-            message: "not a .lha or .zip archive".into(),
-        }
+    let kind = ArchiveKind::detect(archive_path, &name_hint).ok_or_else(|| LibraryError::Archive {
+        archive: archive.file_name.clone(),
+        message: "not a .lha or .zip archive".into(),
     })?;
     let members = archive::list_tracks(archive_path, kind)?;
     Ok(members
@@ -232,7 +230,10 @@ mod tests {
             "https://vgmusic.com/music/computer/commodore/commodore/4th_%26_Inches.mid"
         );
         assert_eq!(join_url(page, "/file/x.html").unwrap(), "https://vgmusic.com/file/x.html");
-        assert_eq!(join_url(page, "//aminet.net/a?b=1&amp;c=2").unwrap(), "https://aminet.net/a?b=1&c=2");
+        assert_eq!(
+            join_url(page, "//aminet.net/a?b=1&amp;c=2").unwrap(),
+            "https://aminet.net/a?b=1&c=2"
+        );
         assert_eq!(join_url(page, "javascript:popUp('x')"), None);
         assert_eq!(join_url(page, "mailto:someone@example.org"), None);
     }
@@ -241,7 +242,8 @@ mod tests {
     fn download_keys_ignore_urls_and_group_archive_members() {
         let mut album = Track::remote("mir", "mid:14006", "Game", "g.zip", "http://x/dl?token=1");
         album.is_archive = true;
-        let mut member = Track::remote("mir", "mid:14006/sub/a.mid", "a", "a.mid", "http://x/dl?token=2");
+        let mut member =
+            Track::remote("mir", "mid:14006/sub/a.mid", "a", "a.mid", "http://x/dl?token=2");
         member.archive_member = Some("sub/a.mid".into());
         assert_eq!(download_key(&album), "mir|mid:14006");
         assert_eq!(download_key(&member), "mir|mid:14006");

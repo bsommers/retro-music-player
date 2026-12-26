@@ -50,8 +50,7 @@ impl Main {
                 response.request_focus();
             }
             changed |= response.changed();
-            let submitted =
-                response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            let submitted = response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             if !self.query.is_empty() && ui.small_button("\u{00d7}").on_hover_text("Clear").clicked() {
                 self.query.clear();
                 changed = true;
@@ -83,10 +82,7 @@ impl Main {
                 let query = self.query.trim().to_string();
                 let searching = self.jobs.keys().any(|k| k.starts_with("search:"));
                 let button = ui
-                    .add_enabled(
-                        !query.is_empty() && !searching,
-                        egui::Button::new("Search online"),
-                    )
+                    .add_enabled(!query.is_empty() && !searching, egui::Button::new("Search online"))
                     .on_hover_text(
                         "Ask the site itself for this query and add the results to the catalog",
                     )
@@ -125,8 +121,7 @@ impl Main {
         let playing = self.now_playing.clone();
         let loading_ticket = self.loading.is_some();
         let queued = self.playlist.current().cloned();
-        let saving: Vec<String> =
-            self.jobs.keys().filter(|k| k.starts_with("save:")).cloned().collect();
+        let saving: Vec<String> = self.jobs.keys().filter(|k| k.starts_with("save:")).cloned().collect();
         let opening: Vec<String> =
             self.jobs.keys().filter(|k| k.starts_with("expand:")).cloned().collect();
 
@@ -160,8 +155,8 @@ impl Main {
                     let index = row.index();
                     let track = &self.rows[index];
                     let is_playing = playing.as_ref().is_some_and(|p| same_track(p, track));
-                    let is_loading = loading_ticket
-                        && queued.as_ref().is_some_and(|q| same_track(q, track));
+                    let is_loading =
+                        loading_ticket && queued.as_ref().is_some_and(|q| same_track(q, track));
                     row.set_selected(self.selected_row == Some(index));
 
                     row.col(|ui| {
@@ -241,7 +236,10 @@ impl Main {
                             action = Some(RowAction::Play(index));
                             ui.close();
                         }
-                        if !track.is_local() && !track.is_archive && ui.button("Save to library").clicked() {
+                        if !track.is_local()
+                            && !track.is_archive
+                            && ui.button("Save to library").clicked()
+                        {
                             action = Some(RowAction::Save(index));
                             ui.close();
                         }

@@ -56,9 +56,7 @@ fn relevant_opts(kind: SourceKind) -> &'static [Opt] {
         SourceKind::MidiAndModArchive => &[Opt::PlatformId, Opt::MaxPages, Opt::MaxDownloadMb],
         SourceKind::ArchivePackage => &[Opt::Packages, Opt::SearchQuery, Opt::MaxDownloadMb],
         SourceKind::TrackerArchive => &[Opt::SearchQuery, Opt::MaxPages],
-        SourceKind::CuratedCollection => {
-            &[Opt::CollectionHint, Opt::ImportPath, Opt::MaxDownloadMb]
-        }
+        SourceKind::CuratedCollection => &[Opt::CollectionHint, Opt::ImportPath, Opt::MaxDownloadMb],
         SourceKind::LocalFolder => &[],
     }
 }
@@ -168,10 +166,7 @@ fn section(ui: &mut egui::Ui, text: &str) {
 /// Edit an `Option<String>` as text; empty means `None`.
 fn optional_text(ui: &mut egui::Ui, value: &mut Option<String>, hint: &str, width: f32) {
     let mut text = value.clone().unwrap_or_default();
-    if ui
-        .add(egui::TextEdit::singleline(&mut text).hint_text(hint).desired_width(width))
-        .changed()
-    {
+    if ui.add(egui::TextEdit::singleline(&mut text).hint_text(hint).desired_width(width)).changed() {
         *value = if text.trim().is_empty() { None } else { Some(text) };
     }
 }
@@ -225,62 +220,62 @@ impl Main {
         let response = egui::Modal::new(egui::Id::unique("settings"))
             .frame(super::modal_frame(ui))
             .show(ui.ctx(), |ui| {
-            ui.set_width(780.0);
-            ui.horizontal(|ui| {
-                ui.heading("Settings");
-                ui.add_space(16.0);
-                ui.selectable_value(&mut dialog.tab, Tab::General, "General");
-                ui.selectable_value(&mut dialog.tab, Tab::Libraries, "Libraries");
-            });
-            ui.separator();
-
-            egui::ScrollArea::vertical()
-                .id_salt("settings_scroll")
-                .max_height(max_height)
-                .min_scrolled_height(max_height)
-                .auto_shrink([false, false])
-                .show(ui, |ui| match dialog.tab {
-                    Tab::General => self.general_tab(ui, &mut dialog, &mut action),
-                    Tab::Libraries => libraries_tab(ui, &mut dialog),
+                ui.set_width(780.0);
+                ui.horizontal(|ui| {
+                    ui.heading("Settings");
+                    ui.add_space(16.0);
+                    ui.selectable_value(&mut dialog.tab, Tab::General, "General");
+                    ui.selectable_value(&mut dialog.tab, Tab::Libraries, "Libraries");
                 });
+                ui.separator();
 
-            ui.separator();
-            for error in &dialog.errors {
-                ui.colored_label(theme::ERROR, format!("\u{26a0} {error}"));
-            }
-            if let Some(message) = &dialog.message {
-                ui.colored_label(theme::GOOD, message);
-            }
-            ui.horizontal(|ui| {
-                if ui
-                    .button(RichText::new("Save and apply").strong())
-                    .on_hover_text("Validate, write libraries.json and reload without restarting")
-                    .clicked()
-                {
-                    action = Some(DialogAction::Save);
+                egui::ScrollArea::vertical()
+                    .id_salt("settings_scroll")
+                    .max_height(max_height)
+                    .min_scrolled_height(max_height)
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| match dialog.tab {
+                        Tab::General => self.general_tab(ui, &mut dialog, &mut action),
+                        Tab::Libraries => libraries_tab(ui, &mut dialog),
+                    });
+
+                ui.separator();
+                for error in &dialog.errors {
+                    ui.colored_label(theme::ERROR, format!("\u{26a0} {error}"));
                 }
-                if ui.button("Cancel").clicked() {
-                    action = Some(DialogAction::Cancel);
+                if let Some(message) = &dialog.message {
+                    ui.colored_label(theme::GOOD, message);
                 }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.horizontal(|ui| {
                     if ui
-                        .button("Reload from disk")
-                        .on_hover_text("Re-read libraries.json, e.g. after editing it by hand")
+                        .button(RichText::new("Save and apply").strong())
+                        .on_hover_text("Validate, write libraries.json and reload without restarting")
                         .clicked()
                     {
-                        action = Some(DialogAction::ReloadFromDisk);
+                        action = Some(DialogAction::Save);
                     }
-                    ui.add(
-                        egui::Label::new(
-                            RichText::new(self.config_path.display().to_string())
-                                .size(11.0)
-                                .color(theme::TEXT_DIM),
-                        )
-                        .truncate(),
-                    );
+                    if ui.button("Cancel").clicked() {
+                        action = Some(DialogAction::Cancel);
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui
+                            .button("Reload from disk")
+                            .on_hover_text("Re-read libraries.json, e.g. after editing it by hand")
+                            .clicked()
+                        {
+                            action = Some(DialogAction::ReloadFromDisk);
+                        }
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(self.config_path.display().to_string())
+                                    .size(11.0)
+                                    .color(theme::TEXT_DIM),
+                            )
+                            .truncate(),
+                        );
+                    });
                 });
             });
-        });
 
         if response.should_close() && action.is_none() {
             action = Some(DialogAction::Cancel);
@@ -404,9 +399,7 @@ impl Main {
             if let Some(progress) = fetching {
                 match progress.fraction() {
                     Some(fraction) => {
-                        ui.add(
-                            egui::ProgressBar::new(fraction).desired_width(200.0).show_percentage(),
-                        );
+                        ui.add(egui::ProgressBar::new(fraction).desired_width(200.0).show_percentage());
                     }
                     None => {
                         widgets::spinner(ui, 16.0);
@@ -414,8 +407,7 @@ impl Main {
                     }
                 }
             } else if let Some(path) = self.library.soundfont().filter(|_| {
-                self.config.settings.soundfont_path.is_none()
-                    || player::wants_builtin(&self.config)
+                self.config.settings.soundfont_path.is_none() || player::wants_builtin(&self.config)
             }) {
                 ui.colored_label(theme::TEXT_DIM, format!("Downloaded: {}", path.display()));
             }
@@ -430,7 +422,9 @@ impl Main {
                     .desired_width(text_width - 60.0),
             );
             if ui.button("Browse\u{2026}").clicked() {
-                if let Some(path) = rfd::FileDialog::new().set_title("Local library folder").pick_folder() {
+                if let Some(path) =
+                    rfd::FileDialog::new().set_title("Local library folder").pick_folder()
+                {
                     dialog.draft.settings.local_library_path = path.display().to_string();
                 }
             }
@@ -487,7 +481,10 @@ impl Main {
         ui.horizontal(|ui| {
             field_label(ui, "Volume");
             let mut percent = playback.volume * 100.0;
-            if ui.add(egui::Slider::new(&mut percent, 0.0..=100.0).fixed_decimals(0).suffix("%")).changed() {
+            if ui
+                .add(egui::Slider::new(&mut percent, 0.0..=100.0).fixed_decimals(0).suffix("%"))
+                .changed()
+            {
                 playback.volume = (percent / 100.0).clamp(0.0, 1.0);
             }
             ui.add_space(12.0);
@@ -499,13 +496,14 @@ impl Main {
             ui.add_space(12.0);
             field_label(ui, "Interpolation");
             let mut mode = player::parse_interpolation(&playback.interpolation);
-            egui::ComboBox::from_id_salt("default_interpolation")
-                .selected_text(mode.label())
-                .show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("default_interpolation").selected_text(mode.label()).show_ui(
+                ui,
+                |ui| {
                     for option in Interpolation::ALL {
                         ui.selectable_value(&mut mode, option, option.label());
                     }
-                });
+                },
+            );
             playback.interpolation = player::interpolation_key(mode).to_string();
         });
         ui.add_space(8.0);
@@ -561,13 +559,18 @@ fn libraries_tab(ui: &mut egui::Ui, dialog: &mut SettingsDialog) {
                     }
                 }
                 if let Some(i) = dialog.selected.filter(|_| has) {
-                    if ui.add_enabled(i > 0, egui::Button::new("Up")).on_hover_text("Move up").clicked() {
+                    if ui.add_enabled(i > 0, egui::Button::new("Up")).on_hover_text("Move up").clicked()
+                    {
                         dialog.draft.libraries.swap(i, i - 1);
                         dialog.selected = Some(i - 1);
                         dialog.buffers_for = Some(i - 1);
                     }
                     let last = i + 1 >= dialog.draft.libraries.len();
-                    if ui.add_enabled(!last, egui::Button::new("Down")).on_hover_text("Move down").clicked() {
+                    if ui
+                        .add_enabled(!last, egui::Button::new("Down"))
+                        .on_hover_text("Move down")
+                        .clicked()
+                    {
                         dialog.draft.libraries.swap(i, i + 1);
                         dialog.selected = Some(i + 1);
                         dialog.buffers_for = Some(i + 1);
@@ -666,23 +669,29 @@ fn libraries_tab(ui: &mut egui::Ui, dialog: &mut SettingsDialog) {
             }
             ui.add_space(6.0);
             egui::CollapsingHeader::new("Other options").id_salt("other_options").show(ui, |ui| {
-                ui.colored_label(theme::TEXT_DIM, "Stored in the file but not used by this kind of source.");
-                egui::Grid::new("source_other_options").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-                    if source.kind == SourceKind::LocalFolder {
-                        field_label(ui, "Base URL");
-                        optional_text(ui, &mut source.base_url, "", width);
-                        ui.end_row();
-                    } else {
-                        field_label(ui, "Path");
-                        optional_text(ui, &mut source.path, "", width);
-                        ui.end_row();
-                    }
-                    for opt in ALL_OPTS {
-                        if !relevant.contains(&opt) {
-                            option_row(ui, opt, source, start_paths, packages, width);
+                ui.colored_label(
+                    theme::TEXT_DIM,
+                    "Stored in the file but not used by this kind of source.",
+                );
+                egui::Grid::new("source_other_options").num_columns(2).spacing([12.0, 6.0]).show(
+                    ui,
+                    |ui| {
+                        if source.kind == SourceKind::LocalFolder {
+                            field_label(ui, "Base URL");
+                            optional_text(ui, &mut source.base_url, "", width);
+                            ui.end_row();
+                        } else {
+                            field_label(ui, "Path");
+                            optional_text(ui, &mut source.path, "", width);
+                            ui.end_row();
                         }
-                    }
-                });
+                        for opt in ALL_OPTS {
+                            if !relevant.contains(&opt) {
+                                option_row(ui, opt, source, start_paths, packages, width);
+                            }
+                        }
+                    },
+                );
             });
         });
     });
@@ -739,7 +748,12 @@ fn option_row(
         Opt::ImportPath => {
             field_label(ui, "Import into");
             ui.horizontal(|ui| {
-                optional_text(ui, &mut options.import_path, "~/Music/RetroTracks/Collection", width - 80.0);
+                optional_text(
+                    ui,
+                    &mut options.import_path,
+                    "~/Music/RetroTracks/Collection",
+                    width - 80.0,
+                );
                 if ui.button("Browse\u{2026}").clicked() {
                     if let Some(path) = rfd::FileDialog::new().pick_folder() {
                         options.import_path = Some(path.display().to_string());

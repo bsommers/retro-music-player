@@ -1,0 +1,4 @@
+# Chosen by measurement as the stable-only settings closest to how the code
+# was already laid out (smallest reformatting diff).
+max_width = 105
+use_small_heuristics = "Max"

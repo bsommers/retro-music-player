@@ -53,7 +53,10 @@ fn the_six_default_libraries_load_through_startup() {
         ]
     );
     let ids: Vec<&str> = session.config.libraries.iter().map(|s| s.id.as_str()).collect();
-    assert_eq!(ids, ["vgmusic-c64", "mirsoft-c64", "aminet-c64-midi", "modarchive", "tiny-music", "local"]);
+    assert_eq!(
+        ids,
+        ["vgmusic-c64", "mirsoft-c64", "aminet-c64-midi", "modarchive", "tiny-music", "local"]
+    );
     assert!(session.config.libraries.iter().all(|s| s.enabled));
 
     // The library sees the same six sources and created the local folder.
@@ -73,7 +76,14 @@ fn first_run_writes_the_default_file() {
     let listing = cli::list_sources(&config_path).unwrap();
     assert!(config_path.is_file());
     assert_eq!(listing.lines().filter(|l| l.starts_with("[x]")).count(), 6);
-    for needle in ["vgmusic.com", "mirsoft.info", "aminet.net", "modarchive.org", "retrospekt.com.au", "RetroTracks"] {
+    for needle in [
+        "vgmusic.com",
+        "mirsoft.info",
+        "aminet.net",
+        "modarchive.org",
+        "retrospekt.com.au",
+        "RetroTracks",
+    ] {
         assert!(listing.contains(needle), "{needle} missing from:\n{listing}");
     }
     assert_eq!(Config::load(&config_path).unwrap(), Config::default());
@@ -131,10 +141,7 @@ fn the_builtin_sentinel_overrides_a_downloaded_soundfont() {
         &data,
     )
     .unwrap();
-    assert_eq!(
-        player::soundfont_path(&session.config, &session.library),
-        Some(fonts.join("gm.sf2"))
-    );
+    assert_eq!(player::soundfont_path(&session.config, &session.library), Some(fonts.join("gm.sf2")));
 
     config.settings.soundfont_path = Some(player::BUILTIN_SOUNDFONT.to_string());
     config.validate().unwrap();

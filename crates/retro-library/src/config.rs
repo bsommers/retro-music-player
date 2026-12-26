@@ -253,15 +253,13 @@ pub enum ConfigError {
 impl fmt::Display for ConfigError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::UnsupportedVersion(v) => write!(
-                f,
-                "config version {v} is newer than this build understands ({CONFIG_VERSION})"
-            ),
+            Self::UnsupportedVersion(v) => {
+                write!(f, "config version {v} is newer than this build understands ({CONFIG_VERSION})")
+            }
             Self::EmptyId { index } => write!(f, "library #{} has no id", index + 1),
-            Self::InvalidId { id } => write!(
-                f,
-                "library id '{id}' may only contain letters, digits, '-' and '_'"
-            ),
+            Self::InvalidId { id } => {
+                write!(f, "library id '{id}' may only contain letters, digits, '-' and '_'")
+            }
             Self::DuplicateId { id } => write!(f, "library id '{id}' is used more than once"),
             Self::EmptyName { id } => write!(f, "library '{id}' has no name"),
             Self::MissingField { id, field } => write!(f, "library '{id}' needs '{field}'"),
@@ -283,11 +281,7 @@ impl Default for Config {
                 start_paths: vec!["/music/computer/commodore/commodore/".into()],
                 ..Default::default()
             },
-            ..LibrarySource::new(
-                "vgmusic-c64",
-                "VGMusic Commodore 64/128",
-                SourceKind::MidiDirectory,
-            )
+            ..LibrarySource::new("vgmusic-c64", "VGMusic Commodore 64/128", SourceKind::MidiDirectory)
         };
         let mirsoft = LibrarySource {
             base_url: Some("https://mirsoft.info".into()),
@@ -381,10 +375,8 @@ impl Config {
     /// Read `path`. A missing file is an error here; see [`Config::load_or_create`].
     pub fn load(path: &Path) -> Result<Config> {
         let text = fs::read_to_string(path).map_err(io_err(path))?;
-        let config = Config::from_json(&text).map_err(|message| LibraryError::ConfigParse {
-            path: path.to_path_buf(),
-            message,
-        })?;
+        let config = Config::from_json(&text)
+            .map_err(|message| LibraryError::ConfigParse { path: path.to_path_buf(), message })?;
         config.validate().map_err(LibraryError::ConfigInvalid)?;
         Ok(config)
     }
@@ -539,18 +531,21 @@ impl Config {
             }
             let o = &lib.options;
             match lib.kind {
-                SourceKind::MidiDirectory if o.start_paths.is_empty() => {
-                    errors.push(ConfigError::MissingField { id: id.clone(), field: "options.start_paths" })
-                }
+                SourceKind::MidiDirectory if o.start_paths.is_empty() => errors
+                    .push(ConfigError::MissingField { id: id.clone(), field: "options.start_paths" }),
                 SourceKind::TrackerArchive
                     if o.search_query.as_deref().map(str::trim).unwrap_or("").is_empty() =>
                 {
-                    errors.push(ConfigError::MissingField { id: id.clone(), field: "options.search_query" })
+                    errors.push(ConfigError::MissingField {
+                        id: id.clone(),
+                        field: "options.search_query",
+                    })
                 }
                 SourceKind::CuratedCollection
                     if o.import_path.as_deref().map(str::trim).unwrap_or("").is_empty() =>
                 {
-                    errors.push(ConfigError::MissingField { id: id.clone(), field: "options.import_path" })
+                    errors
+                        .push(ConfigError::MissingField { id: id.clone(), field: "options.import_path" })
                 }
                 _ => {}
             }
@@ -663,11 +658,8 @@ mod tests {
     fn default_config_has_the_six_libraries_and_validates() {
         let config = Config::default();
         assert_eq!(config.validate(), Ok(()));
-        let summary: Vec<(&str, SourceKind, Option<&str>)> = config
-            .libraries
-            .iter()
-            .map(|l| (l.id.as_str(), l.kind, l.base_url.as_deref()))
-            .collect();
+        let summary: Vec<(&str, SourceKind, Option<&str>)> =
+            config.libraries.iter().map(|l| (l.id.as_str(), l.kind, l.base_url.as_deref())).collect();
         assert_eq!(
             summary,
             vec![
@@ -787,8 +779,9 @@ mod tests {
         assert!(has(&|e| matches!(e, ConfigError::InvalidUrl { id, .. } if id == "vgmusic-c64")));
         assert!(has(&|e| *e
             == ConfigError::MissingField { id: "vgmusic-c64".into(), field: "options.start_paths" }));
-        assert!(has(&|e| *e
-            == ConfigError::MissingField { id: "mirsoft-c64".into(), field: "base_url" }));
+        assert!(has(
+            &|e| *e == ConfigError::MissingField { id: "mirsoft-c64".into(), field: "base_url" }
+        ));
         assert!(has(&|e| *e == ConfigError::DuplicateId { id: "vgmusic-c64".into() }));
         assert!(has(&|e| *e
             == ConfigError::MissingField { id: "modarchive".into(), field: "options.search_query" }));
@@ -806,8 +799,8 @@ mod tests {
 
     #[test]
     fn unknown_kind_is_a_parse_error() {
-        let err = Config::from_json(r#"{"libraries":[{"id":"x","name":"X","kind":"ftp_site"}]}"#)
-            .unwrap_err();
+        let err =
+            Config::from_json(r#"{"libraries":[{"id":"x","name":"X","kind":"ftp_site"}]}"#).unwrap_err();
         assert!(err.contains("ftp_site"), "{err}");
     }
 

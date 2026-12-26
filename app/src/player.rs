@@ -59,7 +59,9 @@ pub fn detect_kind(bytes: &[u8], file_name: &str) -> MediaKind {
         return MediaKind::Midi;
     }
     // Known module signatures must not be overridden by a `.mid` name.
-    if bytes.starts_with(b"THX") || bytes.starts_with(b"HVL") || bytes.starts_with(b"Extended Module")
+    if bytes.starts_with(b"THX")
+        || bytes.starts_with(b"HVL")
+        || bytes.starts_with(b"Extended Module")
         || bytes.starts_with(b"IMPM")
     {
         return MediaKind::Tracker;

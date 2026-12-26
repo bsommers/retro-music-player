@@ -138,8 +138,7 @@ impl Source for MirsoftSource {
         if tracks.is_empty() {
             return Err(LibraryError::Parse {
                 source_id: self.config.id.clone(),
-                message: "the archive pages listed no downloads (has the site layout changed?)"
-                    .into(),
+                message: "the archive pages listed no downloads (has the site layout changed?)".into(),
             });
         }
         Ok(tracks)
@@ -156,7 +155,11 @@ impl Source for MirsoftSource {
     fn resolve_download_url(&self, track: &Track) -> String {
         match entry_id_from_track_id(&track.id) {
             Some(entry) => {
-                format!("{}/wogm_download.php?data={}", self.config.base(), download_token(entry, unix_now()))
+                format!(
+                    "{}/wogm_download.php?data={}",
+                    self.config.base(),
+                    download_token(entry, unix_now())
+                )
             }
             None => track.download_url.clone(),
         }
@@ -183,7 +186,9 @@ fn decode_entry_id(token: &str) -> Option<String> {
     let token = percent_decode(token);
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(token.trim())
-        .or_else(|_| base64::engine::general_purpose::STANDARD_NO_PAD.decode(token.trim_end_matches('=')))
+        .or_else(|_| {
+            base64::engine::general_purpose::STANDARD_NO_PAD.decode(token.trim_end_matches('='))
+        })
         .ok()?;
     let text = String::from_utf8_lossy(&bytes);
     if let Some(m) = re.captures(&text) {
@@ -232,11 +237,8 @@ pub fn parse_mirsoft_listing(
             Some((game, _kind)) => game.to_string(),
             None => title.clone(),
         };
-        let authors: Vec<String> = musician
-            .captures_iter(row)
-            .map(|m| clean_html(&m[1]))
-            .filter(|a| !a.is_empty())
-            .collect();
+        let authors: Vec<String> =
+            musician.captures_iter(row).map(|m| clean_html(&m[1])).filter(|a| !a.is_empty()).collect();
         let size = size_re.captures(row).and_then(|m| {
             let value: f64 = m[1].replace(',', "").parse().ok()?;
             let unit = match m[2].to_ascii_uppercase().as_str() {
@@ -267,12 +269,7 @@ pub fn parse_mirsoft_listing(
 /// Highest page number the pager links to (1 if there is no pager).
 pub fn parse_mirsoft_page_count(html: &str) -> u32 {
     let selection = &regexes().5;
-    selection
-        .captures_iter(html)
-        .filter_map(|m| m[1].parse::<u32>().ok())
-        .max()
-        .unwrap_or(1)
-        .max(1)
+    selection.captures_iter(html).filter_map(|m| m[1].parse::<u32>().ok()).max().unwrap_or(1).max(1)
 }
 
 #[cfg(test)]
@@ -340,7 +337,9 @@ mod tests {
         // Page 1 of each section is the fixture; page 2 repeats it, which
         // must end paging instead of walking on to page 90.
         let mock = MockFetcher::new();
-        for (section, file) in [(Section::Mids, "mirsoft_gamemids.html"), (Section::Mods, "mirsoft_gamemods.html")] {
+        for (section, file) in
+            [(Section::Mids, "mirsoft_gamemids.html"), (Section::Mods, "mirsoft_gamemods.html")]
+        {
             for page in 1..=2 {
                 mock.insert(&source.listing_url(section, "", page), fixture(file));
             }

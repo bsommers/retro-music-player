@@ -266,7 +266,12 @@ impl Library {
                 if cached.is_empty() {
                     return Err(e);
                 }
-                Ok(RefreshOutcome { tracks: cached, stale: true, fetched_at, error: Some(e.to_string()) })
+                Ok(RefreshOutcome {
+                    tracks: cached,
+                    stale: true,
+                    fetched_at,
+                    error: Some(e.to_string()),
+                })
             }
         }
     }
@@ -500,8 +505,7 @@ fn unique_destination(dir: &Path, name: &str, source: &Path) -> Result<PathBuf> 
         _ => (name.to_string(), String::new()),
     };
     for n in 1..10_000 {
-        let candidate =
-            if n == 1 { dir.join(name) } else { dir.join(format!("{stem} ({n}){ext}")) };
+        let candidate = if n == 1 { dir.join(name) } else { dir.join(format!("{stem} ({n}){ext}")) };
         if !candidate.exists() || same_content(&candidate, source) {
             return Ok(candidate);
         }

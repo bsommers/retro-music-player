@@ -17,8 +17,8 @@ use regex::Regex;
 use crate::config::LibrarySource;
 use crate::error::{LibraryError, Result};
 use crate::sources::{
-    cached_archive, discard_cached_archive, encode_query, join_url, max_download_bytes,
-    member_tracks, Source, SourceContext,
+    cached_archive, discard_cached_archive, encode_query, join_url, max_download_bytes, member_tracks,
+    Source, SourceContext,
 };
 use crate::text::{clean_html, url_file_name};
 use crate::track::{Track, TrackFormat};
@@ -143,8 +143,10 @@ fn regexes() -> &'static (Regex, Regex, Regex, Regex) {
         (
             Regex::new(r"(?i)<tr\b").unwrap(),
             Regex::new(r#"(?i)<a\s[^>]*?href\s*=\s*["']([^"']+\.(?:lha|lzh|zip))["'][^>]*>"#).unwrap(),
-            Regex::new(r#"(?is)class\s*=\s*["']size_col["'][^>]*>(?:\s*<[^>]+>)*\s*([\d.]+)\s*([KMG]?)"#)
-                .unwrap(),
+            Regex::new(
+                r#"(?is)class\s*=\s*["']size_col["'][^>]*>(?:\s*<[^>]+>)*\s*([\d.]+)\s*([KMG]?)"#,
+            )
+            .unwrap(),
             Regex::new(r#"(?is)<a\s[^>]*?href\s*=\s*["']/package/[^"']*["'][^>]*>(.*?)</a>"#).unwrap(),
         )
     })
@@ -158,7 +160,8 @@ pub fn parse_aminet_search(html: &str, page_url: &str, source_id: &str) -> Vec<T
     for row in row_split.split(html).skip(1) {
         let Some(link) = package_link.captures(row) else { continue };
         let Some(url) = join_url(page_url, &link[1]) else { continue };
-        let Some(path) = url::Url::parse(&url).ok().map(|u| u.path().trim_start_matches('/').to_string())
+        let Some(path) =
+            url::Url::parse(&url).ok().map(|u| u.path().trim_start_matches('/').to_string())
         else {
             continue;
         };
@@ -263,7 +266,10 @@ mod tests {
         // One package is an HTML error page, the other is fine: keep the good one.
         let mock = MockFetcher::new()
             .with("https://aminet.net/mods/misc/Broken.lha", "<html>oops</html>")
-            .with("https://aminet.net/mods/misc/Tunes.zip", build_zip(&[("a/tune.xm", b"Extended Module:".as_slice())]));
+            .with(
+                "https://aminet.net/mods/misc/Tunes.zip",
+                build_zip(&[("a/tune.xm", b"Extended Module:".as_slice())]),
+            );
         let tracks = harness.run(&mock, |ctx| source.browse(ctx)).unwrap();
         assert_eq!(tracks.len(), 1);
         assert_eq!(tracks[0].format, TrackFormat::Xm);

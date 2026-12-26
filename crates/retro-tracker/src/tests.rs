@@ -25,7 +25,8 @@ pub(crate) fn sample_mod() -> Vec<u8> {
             header[24] = 0; // finetune
             header[25] = 64; // volume
             header[26..28].copy_from_slice(&0u16.to_be_bytes()); // loop start
-            header[28..30].copy_from_slice(&((SAMPLE_LEN / 2) as u16).to_be_bytes()); // loop length
+            header[28..30].copy_from_slice(&((SAMPLE_LEN / 2) as u16).to_be_bytes());
+        // loop length
         } else {
             header[28..30].copy_from_slice(&1u16.to_be_bytes());
         }

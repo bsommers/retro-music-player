@@ -61,11 +61,8 @@ impl HvlDecoder {
         let subsongs = (0..tune.song_count())
             .map(|i| if i == 0 { "Main song".to_owned() } else { format!("Subsong {i}") })
             .collect();
-        let message = tune
-            .instrument_names()
-            .filter(|name| !name.is_empty())
-            .collect::<Vec<_>>()
-            .join("\n");
+        let message =
+            tune.instrument_names().filter(|name| !name.is_empty()).collect::<Vec<_>>().join("\n");
         let info = TrackInfo {
             title: tune.name().to_owned(),
             artist: String::new(),

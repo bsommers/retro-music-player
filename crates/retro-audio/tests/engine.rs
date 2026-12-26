@@ -386,8 +386,7 @@ fn wav_writer_round_trips_header_and_samples() {
     assert_eq!(u16_at(34), 16, "bits");
     assert_eq!(&bytes[36..40], b"data");
     assert_eq!(u32_at(40), 12);
-    let pcm: Vec<i16> =
-        bytes[44..].chunks(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
+    let pcm: Vec<i16> = bytes[44..].chunks(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
     assert_eq!(pcm, [0, 32767, -32767, 16384, 32767, -32767], "scaled and clipped");
 }
 

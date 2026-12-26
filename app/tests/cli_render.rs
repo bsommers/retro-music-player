@@ -29,7 +29,11 @@ fn read_wav(path: &Path) -> (u16, u32, Vec<i16>) {
             rate = u32::from_le_bytes(body[4..8].try_into().unwrap());
             assert_eq!(u16::from_le_bytes([body[14], body[15]]), 16, "not 16-bit");
         } else if id == b"data" {
-            samples = body.chunks(2).filter(|c| c.len() == 2).map(|c| i16::from_le_bytes([c[0], c[1]])).collect();
+            samples = body
+                .chunks(2)
+                .filter(|c| c.len() == 2)
+                .map(|c| i16::from_le_bytes([c[0], c[1]]))
+                .collect();
         }
         at += 8 + size + (size & 1);
     }

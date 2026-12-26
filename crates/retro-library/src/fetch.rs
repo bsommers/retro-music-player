@@ -85,10 +85,9 @@ fn write_capped(
         let mut buf = vec![0u8; 64 * 1024];
         let mut done = 0u64;
         loop {
-            let n = reader.read(&mut buf).map_err(|e| LibraryError::Network {
-                url: what.to_string(),
-                message: e.to_string(),
-            })?;
+            let n = reader
+                .read(&mut buf)
+                .map_err(|e| LibraryError::Network { url: what.to_string(), message: e.to_string() })?;
             if n == 0 {
                 break;
             }
@@ -140,10 +139,8 @@ impl HttpFetcher {
     }
 
     fn check_url(url: &str) -> Result<url::Url> {
-        let parsed = url::Url::parse(url).map_err(|e| LibraryError::Network {
-            url: url.to_string(),
-            message: e.to_string(),
-        })?;
+        let parsed = url::Url::parse(url)
+            .map_err(|e| LibraryError::Network { url: url.to_string(), message: e.to_string() })?;
         match parsed.scheme() {
             "http" | "https" => {
                 // Fragments are for the client only; never send them.

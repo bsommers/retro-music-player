@@ -93,8 +93,8 @@ pub fn url_file_name(url: &str) -> String {
 }
 
 const WINDOWS_RESERVED: &[&str] = &[
-    "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
-    "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+    "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+    "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
 ];
 
 const MAX_FILE_NAME_CHARS: usize = 120;
@@ -119,9 +119,7 @@ pub fn sanitize_file_name(name: &str) -> String {
     let mut result: String = trimmed.to_string();
     if result.chars().count() > MAX_FILE_NAME_CHARS {
         let (stem, ext) = match result.rsplit_once('.') {
-            Some((s, e)) if e.chars().count() <= 8 && !s.is_empty() => {
-                (s.to_string(), format!(".{e}"))
-            }
+            Some((s, e)) if e.chars().count() <= 8 && !s.is_empty() => (s.to_string(), format!(".{e}")),
             _ => (result.clone(), String::new()),
         };
         let keep = MAX_FILE_NAME_CHARS - ext.chars().count();
