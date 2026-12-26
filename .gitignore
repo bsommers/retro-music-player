@@ -3,3 +3,6 @@
 .DS_Store
 *.sf2
 !crates/**/fixtures/**/*.sf2
+
+# Claude Code agent worktrees
+.claude/worktrees/
