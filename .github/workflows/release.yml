@@ -1,8 +1,12 @@
 name: Release
 
+# A pushed `v*` tag builds the packages and publishes a GitHub Release.
+# A manual run builds the packages only (a packaging dry run); they are kept
+# as workflow artifacts and nothing is published.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -45,8 +49,23 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      # Pinned by version and checksum. The runner has no FUSE, so the tool
+      # runs through APPIMAGE_EXTRACT_AND_RUN.
+      - name: Install appimagetool
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGETOOL_VERSION: "1.9.0"
+          APPIMAGETOOL_SHA256: 46fdd785094c7f6e545b61afcfb0f3d98d8eab243f644b4b17698c01d06083d1
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/appimagetool" \
+            "https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-x86_64.AppImage"
+          echo "$APPIMAGETOOL_SHA256  $RUNNER_TEMP/appimagetool" | sha256sum -c -
+          sudo install -m 755 "$RUNNER_TEMP/appimagetool" /usr/local/bin/appimagetool
+
       - name: Package (Linux)
         if: runner.os == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
         run: scripts/package-linux.sh
 
       - name: Package (macOS)
@@ -71,6 +90,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
