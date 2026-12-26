@@ -57,6 +57,7 @@ jobs:
           APPIMAGETOOL_VERSION: "1.9.0"
           APPIMAGETOOL_SHA256: 46fdd785094c7f6e545b61afcfb0f3d98d8eab243f644b4b17698c01d06083d1
         run: |
+          sudo apt-get install -y --no-install-recommends desktop-file-utils file
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/appimagetool" \
             "https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-x86_64.AppImage"
           echo "$APPIMAGETOOL_SHA256  $RUNNER_TEMP/appimagetool" | sha256sum -c -
