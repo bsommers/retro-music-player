@@ -6,6 +6,12 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
+### Added
+
+- Linux releases now include an AppImage next to the tarball.
+
 ### Fixed
 
 - The transport buttons (previous, play, pause, stop, next) showed hollow
@@ -58,4 +64,6 @@ First release.
 - The Windows and Linux builds are exercised by CI, not on the development
   machine.
 
+[Unreleased]: https://github.com/bsommers/retro-music-player/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/bsommers/retro-music-player/releases/tag/v0.1.1
 [0.1.0]: https://github.com/bsommers/retro-music-player/releases/tag/v0.1.0
